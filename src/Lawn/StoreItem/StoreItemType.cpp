@@ -135,6 +135,7 @@ void StoreItemType::CopyFrom(const StoreItemType &theOther)
 	mInsertion = theOther.mInsertion;
 	mGroup = theOther.mGroup;
 	mBehaviors = theOther.mBehaviors;
+	mBaseIcon = theOther.mBaseIcon;
 }
 
 int StoreItemType::GetCost() const

@@ -69,6 +69,7 @@
 #include "Lawn/Registries.h"
 
 #include "Lawn/StoreItem/StoreItemTypes.h"
+#include "Lawn/StoreItem/StoreItem.h"
 
 #include "BloomLib/ModLoading.h"
 
@@ -1708,6 +1709,9 @@ void LawnApp::UpdateFrames()
 			{
 				aRegistry->Update(*this);
 			}
+
+			for (StoreItem &aStoreItem : mPlayerInfo->mStoreItemData)
+				aStoreItem.Update(*this);
 		}
 
 		SexyApp::UpdateFrames();

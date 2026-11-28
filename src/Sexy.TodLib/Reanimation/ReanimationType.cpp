@@ -28,6 +28,8 @@ void ReanimationType::CopyFrom(const ReanimationType &theOther)
 {
 	mAttributeBaseValues = theOther.mAttributeBaseValues;
 	mFile = theOther.mFile;
+	mNoAtlas = theOther.mNoAtlas;
+	mPlantHasSeparateHead = theOther.mPlantHasSeparateHead;
 }
 
 void ReanimationType::Update(const LawnApp &theLawnApp)

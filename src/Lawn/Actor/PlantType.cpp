@@ -22,6 +22,9 @@ PlantType::operator OldSeedType() const
 void PlantType::CopyFrom(const PlantType &theOther)
 {
 	mAttributeBaseValues = theOther.mAttributeBaseValues;
+	mBaseReanim = theOther.mBaseReanim;
+	mSunCost = theOther.mSunCost;
+	mRefreshTime = theOther.mRefreshTime;
 }
 
 void PlantType::Update(const LawnApp &theLawnApp)
