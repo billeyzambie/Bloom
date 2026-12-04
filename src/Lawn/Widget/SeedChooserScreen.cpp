@@ -163,7 +163,7 @@ SeedChooserScreen::SeedChooserScreen()
 	{
 		for (int anIdx = 0; anIdx < mBoard->mSeedBank->mNumPackets; anIdx++)
 		{
-			SeedPacket *aSeedPacket = &mBoard->mSeedBank->mSeedPackets[anIdx];
+			SeedPacket *aSeedPacket = mBoard->mSeedBank->mSeedPackets[anIdx];
 			ChosenSeed &aChosenSeed = mChosenSeeds[aSeedPacket->mType];
 			aChosenSeed.mRefreshing = aSeedPacket->mRefreshing;
 			aChosenSeed.mRefreshCounter = aSeedPacket->mRefreshCounter;
@@ -1140,8 +1140,7 @@ void SeedChooserScreen::CloseSeedChooser()
 	{
 		OldSeedType aSeedType = FindSeedInBank(anIndex);
 		ChosenSeed &aChosenSeed = mChosenSeeds[aSeedType];
-		SeedPacket &aSeedPacket = mBoard->mSeedBank->mSeedPackets[anIndex];
-		aSeedPacket.SetPacketType(aSeedType, aChosenSeed.mImitaterType);
+		SeedPacket &aSeedPacket = mBoard->mSeedBank->CreateSeedAtIndex(anIndex, aSeedType, aChosenSeed.mImitaterType);
 		if (aChosenSeed.mRefreshing)
 		{
 			aSeedPacket.mRefreshCounter = aChosenSeed.mRefreshCounter;

@@ -724,7 +724,7 @@ void Challenge::BeghouledUpdateCraters()
 	if (mBoard->mSeedBank->mNumPackets != 5)
 		return;
 
-	SeedPacket *aSeedPacket = &mBoard->mSeedBank->mSeedPackets[4];
+	SeedPacket *aSeedPacket = mBoard->mSeedBank->mSeedPackets[4];
 	TOD_ASSERT(aSeedPacket->mType == OldSeedType::SEED_BEGHOULED_BUTTON_CRATER);
 	aSeedPacket->SetActivate(BeghouledCanClearCrater());
 }
@@ -769,17 +769,17 @@ void Challenge::BeghouledScore(int theGridX, int theGridY, int theNumPlants, boo
 	mChallengeScore++;
 	if (mBoard->mSeedBank->mNumPackets == 0)
 	{
-		mBoard->mSeedBank->mSeedPackets[0].SetPacketType(SEED_REPEATER, SEED_NONE);
-		mBoard->mSeedBank->mSeedPackets[1].SetPacketType(SEED_FUMESHROOM, SEED_NONE);
-		mBoard->mSeedBank->mSeedPackets[2].SetPacketType(SEED_TALLNUT, SEED_NONE);
-		mBoard->mSeedBank->mSeedPackets[3].SetPacketType(SEED_BEGHOULED_BUTTON_SHUFFLE, SEED_NONE);
+		mBoard->mSeedBank->CreateSeedAtIndex(0, SEED_REPEATER, SEED_NONE);
+		mBoard->mSeedBank->CreateSeedAtIndex(1, SEED_FUMESHROOM, SEED_NONE);
+		mBoard->mSeedBank->CreateSeedAtIndex(2, SEED_TALLNUT, SEED_NONE);
+		mBoard->mSeedBank->CreateSeedAtIndex(3, SEED_BEGHOULED_BUTTON_SHUFFLE, SEED_NONE);
 		mBoard->mSeedBank->mNumPackets = 4;
 
 		mBoard->DisplayAdvice("[ADVICE_BEGHOULED_SAVE_SUN]", MESSAGE_STYLE_HINT_FAST, ADVICE_BEGHOULED_SAVE_SUN);
 
 		if (BeghouledCanClearCrater())
 		{
-			mBoard->mSeedBank->mSeedPackets[4].SetPacketType(SEED_BEGHOULED_BUTTON_CRATER, SEED_NONE);
+			mBoard->mSeedBank->CreateSeedAtIndex(4, SEED_BEGHOULED_BUTTON_CRATER, SEED_NONE);
 			mBoard->mSeedBank->mNumPackets = 5;
 		}
 	}
@@ -1215,7 +1215,7 @@ bool Challenge::MouseDown(int x, int y, int theClickCount, HitResult *theHitResu
 		{
 			for (int i = 0; i < 3; i++)
 			{
-				mBoard->mSeedBank->mSeedPackets[i].SlotMachineStart();
+				mBoard->mSeedBank->mSeedPackets[i]->SlotMachineStart();
 			}
 
 			mApp->ReanimationGet(mReanimChallenge)->PlayReanim("anim_pull", REANIM_PLAY_ONCE_AND_HOLD, 0, 36.0f);
@@ -1964,14 +1964,14 @@ void Challenge::UpdateSlotMachine()
 				"[ADVICE_SLOT_MACHINE_SPIN_AGAIN]", MESSAGE_STYLE_SLOT_MACHINE, ADVICE_SLOT_MACHINE_SPIN_AGAIN);
 		}
 	}
-	else if (mBoard->mSeedBank->mSeedPackets[0].mSlotMachineCountDown <= 0)
+	else if (mBoard->mSeedBank->mSeedPackets[0]->mSlotMachineCountDown <= 0)
 	{
 		mApp->ReanimationGet(mReanimChallenge)->PlayReanim("anim_return", REANIM_PLAY_ONCE_AND_HOLD, 0, 24.0f);
 		mChallengeState = STATECHALLENGE_NORMAL;
 
-		OldSeedType aPacket1 = mBoard->mSeedBank->mSeedPackets[0].mType;
-		OldSeedType aPacket2 = mBoard->mSeedBank->mSeedPackets[1].mType;
-		OldSeedType aPacket3 = mBoard->mSeedBank->mSeedPackets[2].mType;
+		OldSeedType aPacket1 = mBoard->mSeedBank->mSeedPackets[0]->mType;
+		OldSeedType aPacket2 = mBoard->mSeedBank->mSeedPackets[1]->mType;
+		OldSeedType aPacket3 = mBoard->mSeedBank->mSeedPackets[2]->mType;
 		if (aPacket1 != aPacket2 || aPacket2 != aPacket3)
 		{
 			if (aPacket1 == aPacket2 || aPacket2 == aPacket3 || aPacket1 == aPacket3)
@@ -2057,7 +2057,7 @@ void Challenge::ZombieAtePlant(Zombie *theZombie, Plant *thePlant)
 
 	if (mBoard->mSeedBank->mNumPackets == 4)
 	{
-		mBoard->mSeedBank->mSeedPackets[4].SetPacketType(SEED_BEGHOULED_BUTTON_CRATER);
+		mBoard->mSeedBank->CreateSeedAtIndex(4, SEED_BEGHOULED_BUTTON_CRATER);
 		mBoard->mSeedBank->mNumPackets = 5;
 		mBoard->DisplayAdvice(
 			"[ADVICE_BEGHOULED_USE_CRATER_1]", MESSAGE_STYLE_HINT_FAST, ADVICE_BEGHOULED_USE_CRATER_1);
@@ -3665,8 +3665,8 @@ void Challenge::ZombiquariumUpdate()
 	if (aScore >= 110 && mBoard->mTutorialState == TUTORIAL_OFF)
 	{
 		mBoard->mTutorialState = TUTORIAL_ZOMBIQUARIUM_BUY_SNORKEL;
-		float aPosX = mBoard->mSeedBank->mX + mBoard->mSeedBank->mSeedPackets[0].mX;
-		float aPosY = mBoard->mSeedBank->mY + mBoard->mSeedBank->mSeedPackets[0].mY;
+		float aPosX = mBoard->mSeedBank->mX + mBoard->mSeedBank->mSeedPackets[0]->mX;
+		float aPosY = mBoard->mSeedBank->mY + mBoard->mSeedBank->mSeedPackets[0]->mY;
 		mBoard->TutorialArrowShow(aPosX, aPosY);
 		mBoard->DisplayAdvice(
 			"[ADVICE_ZOMBIQUARIUM_BUY_SNORKEL]", MESSAGE_STYLE_HINT_TALL_FAST, ADVICE_ZOMBIQUARIUM_BUY_SNORKEL);
@@ -3680,8 +3680,8 @@ void Challenge::ZombiquariumUpdate()
 	if (aScore >= ZOMBIQUARIUM_WINNING_SCORE && mBoard->mTutorialState == TUTORIAL_ZOMBIQUARIUM_BOUGHT_SNORKEL)
 	{
 		mBoard->mTutorialState = TUTORIAL_ZOMBIQUARIUM_CLICK_TROPHY;
-		float aPosX = mBoard->mSeedBank->mX + mBoard->mSeedBank->mSeedPackets[1].mX;
-		float aPosY = mBoard->mSeedBank->mY + mBoard->mSeedBank->mSeedPackets[1].mY;
+		float aPosX = mBoard->mSeedBank->mX + mBoard->mSeedBank->mSeedPackets[1]->mX;
+		float aPosY = mBoard->mSeedBank->mY + mBoard->mSeedBank->mSeedPackets[1]->mY;
 		mBoard->TutorialArrowShow(aPosX, aPosY);
 		mBoard->DisplayAdvice(
 			"[ADVICE_ZOMBIQUARIUM_CLICK_TROPHY]", MESSAGE_STYLE_HINT_TALL_FAST, ADVICE_ZOMBIQUARIUM_CLICK_TROPHY);
@@ -4359,7 +4359,7 @@ void Challenge::IZombieMouseDownWithZombie(int theX, int theY, int theClickCount
 
 					TOD_ASSERT(mBoard->mCursorObject->mSeedBankIndex >= 0 &&
 							   mBoard->mCursorObject->mSeedBankIndex < mBoard->mSeedBank->mNumPackets);
-					mBoard->mSeedBank->mSeedPackets[mBoard->mCursorObject->mSeedBankIndex].WasPlanted();
+					mBoard->mSeedBank->mSeedPackets[mBoard->mCursorObject->mSeedBankIndex]->WasPlanted();
 					mApp->PlayFoley(FOLEY_PLANT);
 					mBoard->ClearCursor();
 				}

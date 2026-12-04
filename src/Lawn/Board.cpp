@@ -264,6 +264,7 @@ Board::~Board()
 	mZombies.DataArrayDispose();
 	mPlants.DataArrayDispose();
 	mProjectiles.DataArrayDispose();
+	mSeedPackets.DataArrayDispose();
 	mCoins.DataArrayDispose();
 	mLawnMowers.DataArrayDispose();
 	mGridItems.DataArrayDispose();
@@ -1295,9 +1296,9 @@ void Board::InitSurvivalStage()
 
 	for (int i = 0; i < SEEDBANK_MAX; i++)
 	{
-		SeedPacket *aPacket = &mSeedBank->mSeedPackets[i];
-		aPacket->mX = GetSeedPacketPositionX(i);
-		aPacket->mType = OldSeedType::SEED_NONE;
+		SeedPacket *aPacket = mSeedBank->mSeedPackets[i];
+		TOD_ASSERT(!aPacket);
+		//TODO: remove this for loop if the assert is never hit
 	}
 
 	if (StageHasFog())
@@ -1415,133 +1416,131 @@ void Board::InitLevel()
 	mSeedBank->UpdateWidth();
 	for (int i = 0; i < SEEDBANK_MAX; i++)
 	{
-		SeedPacket *aPacket = &mSeedBank->mSeedPackets[i];
-		aPacket->mIndex = i;
-		aPacket->mX = GetSeedPacketPositionX(i);
-		aPacket->mY = 8;
-		aPacket->mType = OldSeedType::SEED_NONE;
+		SeedPacket *aPacket = mSeedBank->mSeedPackets[i];
+		TOD_ASSERT(!aPacket);
+		//TODO: remove this for loop if the assert is never hit
 	}
 	if (mApp->IsSlotMachineLevel())
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 3);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_SUNFLOWER);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_PEASHOOTER);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_SNOWPEA);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_SUNFLOWER);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_PEASHOOTER);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_SNOWPEA);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_CHALLENGE_ICE)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 6);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_PEASHOOTER);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_CHERRYBOMB);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_WALLNUT);
-		mSeedBank->mSeedPackets[3].SetPacketType(OldSeedType::SEED_REPEATER);
-		mSeedBank->mSeedPackets[4].SetPacketType(OldSeedType::SEED_SNOWPEA);
-		mSeedBank->mSeedPackets[5].SetPacketType(OldSeedType::SEED_CHOMPER);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_PEASHOOTER);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_CHERRYBOMB);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_WALLNUT);
+		mSeedBank->CreateSeedAtIndex(3,OldSeedType::SEED_REPEATER);
+		mSeedBank->CreateSeedAtIndex(4,OldSeedType::SEED_SNOWPEA);
+		mSeedBank->CreateSeedAtIndex(5,OldSeedType::SEED_CHOMPER);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 2);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIQUARIUM_SNORKLE);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIQUARIUM_TROPHY);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIQUARIUM_SNORKLE);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIQUARIUM_TROPHY);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_1)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 3);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_NORMAL);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_FOOTBALL);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_NORMAL);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_FOOTBALL);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_2)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 3);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_NORMAL);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_SCREEN_DOOR);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_NORMAL);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_SCREEN_DOOR);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_PAIL);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_3)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 3);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_NORMAL);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_DIGGER);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_NORMAL);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_DIGGER);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_4)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 3);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_NORMAL);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_LADDER);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_NORMAL);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_LADDER);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_5)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 4);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_NORMAL);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_BUNGEE);
-		mSeedBank->mSeedPackets[3].SetPacketType(OldSeedType::SEED_ZOMBIE_BALLOON);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_NORMAL);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_BUNGEE);
+		mSeedBank->CreateSeedAtIndex(3,OldSeedType::SEED_ZOMBIE_BALLOON);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_6)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 4);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_NORMAL);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_POLEVAULTER);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[3].SetPacketType(OldSeedType::SEED_ZOMBIE_GARGANTUAR);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_NORMAL);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_POLEVAULTER);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(3,OldSeedType::SEED_ZOMBIE_GARGANTUAR);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_7)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 4);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_NORMAL);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_POLEVAULTER);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[3].SetPacketType(OldSeedType::SEED_ZOMBIE_DANCER);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_NORMAL);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_POLEVAULTER);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(3,OldSeedType::SEED_ZOMBIE_DANCER);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_8)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 6);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_IMP);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_TRAFFIC_CONE);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[3].SetPacketType(OldSeedType::SEED_ZOMBIE_BUNGEE);
-		mSeedBank->mSeedPackets[4].SetPacketType(OldSeedType::SEED_ZOMBIE_DIGGER);
-		mSeedBank->mSeedPackets[5].SetPacketType(OldSeedType::SEED_ZOMBIE_LADDER);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_IMP);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_TRAFFIC_CONE);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(3,OldSeedType::SEED_ZOMBIE_BUNGEE);
+		mSeedBank->CreateSeedAtIndex(4,OldSeedType::SEED_ZOMBIE_DIGGER);
+		mSeedBank->CreateSeedAtIndex(5,OldSeedType::SEED_ZOMBIE_LADDER);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_9)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 8);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_IMP);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_TRAFFIC_CONE);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_POLEVAULTER);
-		mSeedBank->mSeedPackets[3].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[4].SetPacketType(OldSeedType::SEED_ZOMBIE_BUNGEE);
-		mSeedBank->mSeedPackets[5].SetPacketType(OldSeedType::SEED_ZOMBIE_DIGGER);
-		mSeedBank->mSeedPackets[6].SetPacketType(OldSeedType::SEED_ZOMBIE_LADDER);
-		mSeedBank->mSeedPackets[7].SetPacketType(OldSeedType::SEED_ZOMBIE_FOOTBALL);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_IMP);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_TRAFFIC_CONE);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_POLEVAULTER);
+		mSeedBank->CreateSeedAtIndex(3,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(4,OldSeedType::SEED_ZOMBIE_BUNGEE);
+		mSeedBank->CreateSeedAtIndex(5,OldSeedType::SEED_ZOMBIE_DIGGER);
+		mSeedBank->CreateSeedAtIndex(6,OldSeedType::SEED_ZOMBIE_LADDER);
+		mSeedBank->CreateSeedAtIndex(7,OldSeedType::SEED_ZOMBIE_FOOTBALL);
 	}
 	else if (aGameMode == GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_ENDLESS)
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 9);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_ZOMBIE_IMP);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_ZOMBIE_TRAFFIC_CONE);
-		mSeedBank->mSeedPackets[2].SetPacketType(OldSeedType::SEED_ZOMBIE_POLEVAULTER);
-		mSeedBank->mSeedPackets[3].SetPacketType(OldSeedType::SEED_ZOMBIE_PAIL);
-		mSeedBank->mSeedPackets[4].SetPacketType(OldSeedType::SEED_ZOMBIE_BUNGEE);
-		mSeedBank->mSeedPackets[5].SetPacketType(OldSeedType::SEED_ZOMBIE_DIGGER);
-		mSeedBank->mSeedPackets[6].SetPacketType(OldSeedType::SEED_ZOMBIE_LADDER);
-		mSeedBank->mSeedPackets[7].SetPacketType(OldSeedType::SEED_ZOMBIE_FOOTBALL);
-		mSeedBank->mSeedPackets[8].SetPacketType(OldSeedType::SEED_ZOMBIE_DANCER);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_ZOMBIE_IMP);
+		mSeedBank->CreateSeedAtIndex(1,OldSeedType::SEED_ZOMBIE_TRAFFIC_CONE);
+		mSeedBank->CreateSeedAtIndex(2,OldSeedType::SEED_ZOMBIE_POLEVAULTER);
+		mSeedBank->CreateSeedAtIndex(3,OldSeedType::SEED_ZOMBIE_PAIL);
+		mSeedBank->CreateSeedAtIndex(4,OldSeedType::SEED_ZOMBIE_BUNGEE);
+		mSeedBank->CreateSeedAtIndex(5,OldSeedType::SEED_ZOMBIE_DIGGER);
+		mSeedBank->CreateSeedAtIndex(6,OldSeedType::SEED_ZOMBIE_LADDER);
+		mSeedBank->CreateSeedAtIndex(7,OldSeedType::SEED_ZOMBIE_FOOTBALL);
+		mSeedBank->CreateSeedAtIndex(8,OldSeedType::SEED_ZOMBIE_DANCER);
 	}
 	else if (mApp->IsScaryPotterLevel())
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 1);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_CHERRYBOMB);
+		mSeedBank->CreateSeedAtIndex(0,OldSeedType::SEED_CHERRYBOMB);
 	}
 	else if (mApp->IsWhackAZombieLevel())
 	{
 		TOD_ASSERT(mSeedBank->mNumPackets == 3);
-		mSeedBank->mSeedPackets[0].SetPacketType(OldSeedType::SEED_POTATOMINE);
-		mSeedBank->mSeedPackets[1].SetPacketType(OldSeedType::SEED_GRAVEBUSTER);
-		mSeedBank->mSeedPackets[2].SetPacketType(mApp->IsAdventureMode() ? OldSeedType::SEED_CHERRYBOMB
+		mSeedBank->CreateSeedAtIndex(0, OldSeedType::SEED_POTATOMINE);
+		mSeedBank->CreateSeedAtIndex(1, OldSeedType::SEED_GRAVEBUSTER);
+		mSeedBank->CreateSeedAtIndex(2, mApp->IsAdventureMode() ? OldSeedType::SEED_CHERRYBOMB
 																		 : OldSeedType::SEED_ICESHROOM);
 	}
 	else if (!ChooseSeedsOnCurrentLevel() && !HasConveyorBeltSeedBank())
@@ -1549,7 +1548,7 @@ void Board::InitLevel()
 		mSeedBank->mNumPackets = GetNumSeedsInBank();
 		for (int i = 0; i < mSeedBank->mNumPackets; i++)
 		{
-			mSeedBank->mSeedPackets[i].SetPacketType((OldSeedType)i);
+			mSeedBank->CreateSeedAtIndex(i, (OldSeedType)i);
 		}
 	}
 	MarkAllDirty();
@@ -2045,7 +2044,7 @@ void Board::RefreshSeedPacketFromCursor()
 	else if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_BANK)
 	{
 		TOD_ASSERT(mCursorObject->mSeedBankIndex >= 0 && mCursorObject->mSeedBankIndex < mSeedBank->mNumPackets);
-		mSeedBank->mSeedPackets[mCursorObject->mSeedBankIndex].Activate();
+		mSeedBank->mSeedPackets[mCursorObject->mSeedBankIndex]->Activate();
 	}
 	ClearCursor();
 }
@@ -2407,6 +2406,11 @@ Projectile *Board::AddProjectile(int theX, int theY, int theRenderOrder, int the
 	Projectile *aProjectile = mProjectiles.DataArrayAlloc(theProjectileType);
 	aProjectile->ProjectileInitialize(theX, theY, theRenderOrder, theRow, theProjectileOwner);
 	return aProjectile;
+} 
+
+SeedPacket *Board::AddSeedPacket(const SeedType &theSeedType)
+{
+	return mSeedPackets.DataArrayAlloc(theSeedType);
 }
 
 bool Board::CanZombieSpawnOnLevel(ZombieType theZombieType, int theLevel)
@@ -4025,7 +4029,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 			aPlant->mWakeUpCounter = aWakeUpCounter;
 		}
 
-		mSeedBank->mSeedPackets[mCursorObject->mSeedBankIndex].WasPlanted();
+		mSeedBank->mSeedPackets[mCursorObject->mSeedBankIndex]->WasPlanted();
 	}
 	else
 	{
@@ -4073,7 +4077,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 		{
 			DisplayAdvice(
 				"[ADVICE_MORE_SUNFLOWERS]", MessageStyle::MESSAGE_STYLE_TUTORIAL_LEVEL2, AdviceType::ADVICE_NONE);
-			if (!mSeedBank->mSeedPackets[1].CanPickUp())
+			if (!mSeedBank->mSeedPackets[1]->CanPickUp())
 			{
 				SetTutorialState(TutorialState::TUTORIAL_LEVEL_2_REFRESH_SUNFLOWER);
 			}
@@ -4086,7 +4090,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 		{
 			SetTutorialState(TutorialState::TUTORIAL_LEVEL_2_COMPLETED);
 		}
-		else if (!mSeedBank->mSeedPackets[1].CanPickUp())
+		else if (!mSeedBank->mSeedPackets[1]->CanPickUp())
 		{
 			SetTutorialState(TutorialState::TUTORIAL_LEVEL_2_REFRESH_SUNFLOWER);
 		}
@@ -4105,7 +4109,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 						  AdviceType::ADVICE_PLANT_SUNFLOWER5);
 			mTutorialTimer = -1;
 		}
-		else if (!mSeedBank->mSeedPackets[1].CanPickUp())
+		else if (!mSeedBank->mSeedPackets[1]->CanPickUp())
 		{
 			SetTutorialState(TutorialState::TUTORIAL_MORESUN_REFRESH_SUNFLOWER);
 		}
@@ -4769,7 +4773,7 @@ void Board::ClearCursor()
 	else if (mTutorialState == TutorialState::TUTORIAL_LEVEL_2_PLANT_SUNFLOWER ||
 			 mTutorialState == TutorialState::TUTORIAL_LEVEL_2_REFRESH_SUNFLOWER)
 	{
-		if (!mSeedBank->mSeedPackets[1].CanPickUp())
+		if (!mSeedBank->mSeedPackets[1]->CanPickUp())
 		{
 			SetTutorialState(TutorialState::TUTORIAL_LEVEL_2_REFRESH_SUNFLOWER);
 		}
@@ -4781,7 +4785,7 @@ void Board::ClearCursor()
 	else if (mTutorialState == TutorialState::TUTORIAL_MORESUN_PLANT_SUNFLOWER ||
 			 mTutorialState == TutorialState::TUTORIAL_MORESUN_REFRESH_SUNFLOWER)
 	{
-		if (!mSeedBank->mSeedPackets[1].CanPickUp())
+		if (!mSeedBank->mSeedPackets[1]->CanPickUp())
 		{
 			SetTutorialState(TutorialState::TUTORIAL_MORESUN_REFRESH_SUNFLOWER);
 		}
@@ -5234,7 +5238,9 @@ void Board::UpdateGameObjects()
 
 	for (int i = 0; i < mSeedBank->mNumPackets; i++)
 	{
-		mSeedBank->mSeedPackets[i].Update();
+		SeedPacket *aSeedPacket = mSeedBank->mSeedPackets[i];
+		if (aSeedPacket)
+			aSeedPacket->Update();
 	}
 }
 
@@ -5730,7 +5736,7 @@ void Board::UpdateTutorial()
 	{
 		DisplayAdvice(
 			"[ADVICE_CLICK_PEASHOOTER]", MessageStyle::MESSAGE_STYLE_TUTORIAL_LEVEL1_STAY, AdviceType::ADVICE_NONE);
-		TutorialArrowShow(mSeedBank->mX + mSeedBank->mSeedPackets[0].mX, mSeedBank->mY + mSeedBank->mSeedPackets[0].mY);
+		TutorialArrowShow(mSeedBank->mX + mSeedBank->mSeedPackets[0]->mX, mSeedBank->mY + mSeedBank->mSeedPackets[0]->mY);
 		mTutorialTimer = -1;
 	}
 	else if (mTutorialState == TutorialState::TUTORIAL_LEVEL_2_PICK_UP_SUNFLOWER ||
@@ -5764,7 +5770,7 @@ void Board::UpdateTutorial()
 
 	if (mApp->IsFirstTimeAdventureMode() && mLevel >= 3 && mLevel != 5 && mLevel <= 7 &&
 		mTutorialState == TutorialState::TUTORIAL_OFF && mCurrentWave >= 5 && !gShownMoreSunTutorial &&
-		mSeedBank->mSeedPackets[1].CanPickUp() && CountPlantByType(PlantTypes::SUNFLOWER) < 3)
+		mSeedBank->mSeedPackets[1]->CanPickUp() && CountPlantByType(PlantTypes::SUNFLOWER) < 3)
 	{
 		TOD_ASSERT(!ChooseSeedsOnCurrentLevel());
 		DisplayAdvice(
@@ -5782,8 +5788,8 @@ void Board::SetTutorialState(TutorialState theTutorialState)
 	case TutorialState::TUTORIAL_LEVEL_1_PICK_UP_PEASHOOTER:
 		if (mPlants.mSize == 0)
 		{
-			float aPosX = mSeedBank->mX + mSeedBank->mSeedPackets[0].mX;
-			float aPosY = mSeedBank->mY + mSeedBank->mSeedPackets[0].mY;
+			float aPosX = mSeedBank->mX + mSeedBank->mSeedPackets[0]->mX;
+			float aPosY = mSeedBank->mY + mSeedBank->mSeedPackets[0]->mY;
 			TutorialArrowShow(aPosX, aPosY);
 			DisplayAdvice("[ADVICE_CLICK_SEED_PACKET]",
 						  MessageStyle::MESSAGE_STYLE_TUTORIAL_LEVEL1_STAY,
@@ -5828,7 +5834,7 @@ void Board::SetTutorialState(TutorialState theTutorialState)
 
 	case TutorialState::TUTORIAL_LEVEL_2_PICK_UP_SUNFLOWER:
 	case TutorialState::TUTORIAL_MORESUN_PICK_UP_SUNFLOWER:
-		TutorialArrowShow(mSeedBank->mX + mSeedBank->mSeedPackets[1].mX, mSeedBank->mY + mSeedBank->mSeedPackets[1].mY);
+		TutorialArrowShow(mSeedBank->mX + mSeedBank->mSeedPackets[1]->mX, mSeedBank->mY + mSeedBank->mSeedPackets[1]->mY);
 		break;
 
 	case TutorialState::TUTORIAL_LEVEL_2_PLANT_SUNFLOWER:
@@ -8027,6 +8033,7 @@ void Board::DrawDebugText(Graphics *g)
 		aText += StrFormat("zombies %d\n", mZombies.mSize);
 		aText += StrFormat("plants %d\n", mPlants.mSize);
 		aText += StrFormat("projectiles %d\n", mProjectiles.mSize);
+		aText += StrFormat("seed packets %d\n", mSeedPackets.mSize);
 		aText += StrFormat("coins %d\n", mCoins.mSize);
 		aText += StrFormat("lawn mowers %d\n", mLawnMowers.mSize);
 		aText += StrFormat("grid items %d\n", mGridItems.mSize);
@@ -9652,6 +9659,16 @@ void Board::ProcessDeleteQueue()
 		}
 	}
 	{
+		SeedPacket *aSeedPacket = nullptr;
+		while (mSeedPackets.IterateNext(aSeedPacket))
+		{
+			if (aSeedPacket->mDead)
+			{
+				mSeedPackets.DataArrayFree(aSeedPacket);
+			}
+		}
+	}
+	{
 		Coin *aCoin = nullptr;
 		while (mCoins.IterateNext(aCoin))
 		{
@@ -10184,6 +10201,20 @@ bool Board::IterateProjectiles(Projectile *&theProjectile)
 	}
 
 	theProjectile = (Projectile *)-1;
+	return false;
+}
+
+bool Board::IterateSeedPackets(SeedPacket *&theSeedPacket)
+{
+	while (mSeedPackets.IterateNext(theSeedPacket))
+	{
+		if (!theSeedPacket->mDead)
+		{
+			return true;
+		}
+	}
+
+	theSeedPacket= (SeedPacket*)-1;
 	return false;
 }
 

@@ -329,6 +329,7 @@ void SyncBoard(SaveGameContext &theContext, Board *theBoard)
 	SyncDataArray(theContext, theBoard->mZombies);
 	theBoard->mPlants.DataArraySync(theContext);
 	theBoard->mProjectiles.DataArraySync(theContext);
+	theBoard->mSeedPackets.DataArraySync(theContext);
 	SyncDataArray(theContext, theBoard->mCoins);
 	SyncDataArray(theContext, theBoard->mLawnMowers);
 	SyncDataArray(theContext, theBoard->mGridItems);
@@ -407,6 +408,15 @@ void FixBoardAfterLoad(Board *theBoard)
 		}
 	}
 	{
+		SeedPacket *aSeedPacket = nullptr;
+		//TODO improve data array iteration
+		while (theBoard->mSeedPackets.IterateNext(aSeedPacket))
+		{
+			aSeedPacket->mApp = theBoard->mApp;
+			aSeedPacket->mBoard = theBoard;
+		}
+	}
+	{
 		Coin *aCoin = nullptr;
 		while (theBoard->mCoins.IterateNext(aCoin))
 		{
@@ -438,11 +448,6 @@ void FixBoardAfterLoad(Board *theBoard)
 	theBoard->mCursorPreview->mBoard = theBoard;
 	theBoard->mSeedBank->mApp = theBoard->mApp;
 	theBoard->mSeedBank->mBoard = theBoard;
-	for (int i = 0; i < SEEDBANK_MAX; i++)
-	{
-		theBoard->mSeedBank->mSeedPackets[i].mApp = theBoard->mApp;
-		theBoard->mSeedBank->mSeedPackets[i].mBoard = theBoard;
-	}
 	theBoard->mChallenge->mApp = theBoard->mApp;
 	theBoard->mChallenge->mBoard = theBoard;
 	theBoard->mApp->mMusic->mApp = theBoard->mApp;

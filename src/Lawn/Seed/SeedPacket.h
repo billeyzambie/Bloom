@@ -3,19 +3,29 @@
 
 #include "../GameObject.h"
 #include "../../GameConstants.h"
+#include "../../BloomLib/OwnedHandle.h"
+#include "SeedType.h"
 
 constexpr const int SLOT_MACHINE_TIME = 400;
 constexpr const int CONVEYOR_SPEED = 4;
 
 class HitResult;
-class SeedPacket : public GameObject
+class SeedType;
+class BoundedSync;
+
+class BLOOM_API SeedPacket final : public GameObject
 {
   public:
+	typedef SeedType Type;
+	typedef Type RegistryType;
+	template <class T> using TypeT = Type;
+
+	const SeedType &mType;
+	bool mDead;
 	int mRefreshCounter;
 	int mRefreshTime;
 	int mIndex;
 	int mOffsetX;
-	OldSeedType mType;
 	OldSeedType mImitaterType;
 	int mSlotMachineCountDown;
 	OldSeedType mSlotMachiningNextSeed;
@@ -25,13 +35,15 @@ class SeedPacket : public GameObject
 	int mTimesUsed;
 
   public:
-	SeedPacket();
+	SeedPacket(const SeedType &theType);
 
+	void Sync(BoundedSync &theSync);
 	/// @brief Update the SeedPacket
 	void Update();
 	/// @brief Draw the SeedPacket
 	/// @param g Graphics object
 	void Draw(Graphics *g);
+	void Die();
 	/// @brief Handle a mouse pressed event
 	/// @param theX The mouse click X coordinate
 	/// @param theY The mouse click Y coordinate
@@ -60,17 +72,13 @@ class SeedPacket : public GameObject
 	/// @brief Is the Packet pickable
 	/// @return True if it can be picked up, false otherwise
 	bool CanPickUp();
-	/// @brief Set the SeedType of the Packet
-	/// @param theSeedType The Type of the Packet
-	/// @param theImitaterType The Type of the Packet if theSeedType == SeedType::SEED_IMITATER
-	void SetPacketType(OldSeedType theSeedType, OldSeedType theImitaterType = OldSeedType::SEED_NONE);
 };
 
 class SeedBank : public GameObject
 {
   public:
 	int mNumPackets;
-	SeedPacket mSeedPackets[SEEDBANK_MAX];
+	OwnedHandle<SeedPacket> mSeedPackets[SEEDBANK_MAX];
 	int mCutSceneDarken;
 	int mConveyorBeltCounter;
 #if LAWN_USE_UNFINISHED_GAMEPAD_SUPPORT
@@ -116,6 +124,7 @@ class SeedBank : public GameObject
 	/// @param theSeedType The SeedType to count
 	/// @return The number of SeedPackets on the ConveyorBelt of a type
 	int CountOfTypeOnConveyorBelt(OldSeedType theSeedType);
+	SeedPacket &CreateSeedAtIndex(int theIndex, OldSeedType theSeedType, OldSeedType theImitaterType = OldSeedType::SEED_NONE);
 	/// @brief Update the ConvejorBelt state
 	void UpdateConveyorBelt();
 	/// @brief Update the width of the SeedBank

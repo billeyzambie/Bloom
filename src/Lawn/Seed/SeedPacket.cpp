@@ -14,10 +14,12 @@
 
 bool mIgnorePacketSpriteScale = false;
 
-SeedPacket::SeedPacket() : GameObject(GameObjectType::OBJECT_TYPE_SEEDPACKET)
+SeedPacket::SeedPacket(const SeedType &theType) 
+	: GameObject(GameObjectType::OBJECT_TYPE_SEEDPACKET),
+	mType(theType)
 {
+	mDead = false;
 	mSlotMachiningPosition = 0.0f;
-	mType = OldSeedType::SEED_NONE;
 	mImitaterType = OldSeedType::SEED_NONE;
 	mIndex = -1;
 	mSlotMachiningNextSeed = OldSeedType::SEED_NONE;
@@ -31,6 +33,18 @@ SeedPacket::SeedPacket() : GameObject(GameObjectType::OBJECT_TYPE_SEEDPACKET)
 	mSlotMachineCountDown = 0;
 	mSlotMachiningNextSeed = OldSeedType::SEED_NONE;
 	mTimesUsed = 0;
+}
+
+void SeedPacket::Sync(BoundedSync &theSync)
+{
+	theSync.SyncBytes(&mX, sizeof(GameObject) - offsetof(GameObject, mX));
+	theSync.SyncBytes(&mDead, sizeof(SeedPacket) - offsetof(SeedPacket, mDead));
+	//theSync.SyncBytes(&mAttributes.mWidth, sizeof(PlantAttributes) - offsetof(PlantAttributes, mWidth));
+}
+
+void SeedPacket::Die()
+{
+	mDead = true;
 }
 
 void SeedPacket::PickNextSlotMachineSeed()
@@ -62,8 +76,8 @@ void SeedPacket::PickNextSlotMachineSeed()
 
 		if (mIndex == 2 && aSeedType != OldSeedType::SEED_SLOT_MACHINE_DIAMOND)
 		{
-			if (aSeedType == mBoard->mSeedBank->mSeedPackets[0].mSlotMachiningNextSeed ||
-				aSeedType == mBoard->mSeedBank->mSeedPackets[1].mSlotMachiningNextSeed)
+			if (aSeedType == mBoard->mSeedBank->mSeedPackets[0]->mSlotMachiningNextSeed ||
+				aSeedType == mBoard->mSeedBank->mSeedPackets[1]->mSlotMachiningNextSeed)
 			{
 				aWeight += aWeight / 2;
 			}
@@ -116,7 +130,6 @@ void SeedPacket::FlashIfReady()
 
 void SeedPacket::Activate()
 {
-	TOD_ASSERT(mType != OldSeedType::SEED_NONE);
 	mActive = true;
 }
 
@@ -142,7 +155,7 @@ void SeedPacket::SetActivate(bool theActive)
 
 void SeedPacket::Update()
 {
-	if (mApp->mGameScene != GameScenes::SCENE_PLAYING || mType == OldSeedType::SEED_NONE)
+	if (mApp->mGameScene != GameScenes::SCENE_PLAYING)
 	{
 		return;
 	}
@@ -173,7 +186,8 @@ void SeedPacket::Update()
 
 		if (mSlotMachiningPosition >= 1.0f)
 		{
-			mType = mSlotMachiningNextSeed;
+			//mType = mSlotMachiningNextSeed;
+			//TODO
 			if (mSlotMachineCountDown == 0)
 			{
 				Activate();
@@ -1056,8 +1070,8 @@ void SeedBank::Draw(Graphics *g)
 			//g->SetScale(1.1f, 1.1f, 0.0f, 0.0f);
 		}
 #endif
-		SeedPacket *aSeedPacket = &mSeedPackets[i];
-		if (aSeedPacket->mType != OldSeedType::SEED_NONE && aSeedPacket->BeginDraw(g))
+		SeedPacket *aSeedPacket = mSeedPackets[i];
+		if (aSeedPacket && aSeedPacket->BeginDraw(g))
 		{
 			aSeedPacket->Draw(g);
 			aSeedPacket->EndDraw(g);
@@ -1098,9 +1112,9 @@ bool SeedBank::MouseHitTest(int x, int y, HitResult *theHitResult)
 {
 	if (x - mX <= mWidth - 5 && mNumPackets > 0)
 	{
-		for (SeedPacket &aSeedPacket : mSeedPackets)
+		for (SeedPacket *aSeedPacket : mSeedPackets)
 		{
-			if (aSeedPacket.MouseHitTest(x - mX, y - mY, theHitResult))
+			if (aSeedPacket && aSeedPacket->MouseHitTest(x - mX, y - mY, theHitResult))
 			{
 				return true;
 			}
@@ -1120,7 +1134,6 @@ bool SeedBank::ContainsPoint(int theX, int theY)
 void SeedBank::AddSeed(OldSeedType theSeedType, bool thePlaceOnLeft)
 {
 	TOD_ASSERT(mBoard->HasConveyorBeltSeedBank());
-	TOD_ASSERT(theSeedType != OldSeedType::SEED_NONE);
 
 	int aNumSeeds = GetNumSeedsOnConveyorBelt();
 	if (aNumSeeds == mNumPackets)
@@ -1128,23 +1141,24 @@ void SeedBank::AddSeed(OldSeedType theSeedType, bool thePlaceOnLeft)
 		return;
 	}
 
-	SeedPacket *aSeedPacket = &mSeedPackets[aNumSeeds];
-	aSeedPacket->mType = theSeedType;
-	aSeedPacket->mRefreshCounter = 0;
-	aSeedPacket->mRefreshTime = 0;
-	aSeedPacket->mRefreshing = false;
-	aSeedPacket->mActive = true;
-	aSeedPacket->mOffsetX = 515 - (SEED_PACKET_WIDTH + 1) * aNumSeeds;
+	TOD_ASSERT(mSeedPackets[aNumSeeds].IsNull());
+
+	SeedPacket &aSeedPacket = mSeedPackets[aNumSeeds] = {SeedType::FromOldSeedType(theSeedType)};
+	aSeedPacket.mBoard = mBoard;
+	aSeedPacket.mApp = mApp;
+	aSeedPacket.mX = mBoard->GetSeedPacketPositionX(aNumSeeds);
+	aSeedPacket.mY = 8;
+	aSeedPacket.mOffsetX = 515 - (SEED_PACKET_WIDTH + 1) * aNumSeeds;
 	if (thePlaceOnLeft)
 	{
-		aSeedPacket->mOffsetX = 0;
+		aSeedPacket.mOffsetX = 0;
 	}
 	if (aNumSeeds > 0)
 	{
-		SeedPacket *aPrevPacket = &mSeedPackets[aNumSeeds - 1];
-		if (aSeedPacket->mOffsetX < aPrevPacket->mOffsetX)
+		SeedPacket &aPrevPacket = mSeedPackets[aNumSeeds - 1];
+		if (aSeedPacket.mOffsetX < aPrevPacket.mOffsetX)
 		{
-			aSeedPacket->mOffsetX = aPrevPacket->mOffsetX + 40;
+			aSeedPacket.mOffsetX = aPrevPacket.mOffsetX + 40;
 		}
 	}
 }
@@ -1156,21 +1170,20 @@ void SeedBank::RemoveSeed(int theIndex)
 
 	for (int i = theIndex; i < mNumPackets; i++)
 	{
-		SeedPacket *aSeedPacket = &mSeedPackets[i];
-		if (aSeedPacket->mType == OldSeedType::SEED_NONE)
+		OwnedHandle<SeedPacket> &aSeedPacket = mSeedPackets[i];
+		if (aSeedPacket.IsNull())
 		{
 			break;
 		}
 
 		if (i == mNumPackets - 1)
 		{
-			aSeedPacket->mType = OldSeedType::SEED_NONE;
-			aSeedPacket->mOffsetX = 0;
+			TOD_ASSERT(aSeedPacket.IsNull())
 		}
 		else
 		{
-			SeedPacket *aNextPacket = &mSeedPackets[i + 1];
-			aSeedPacket->mType = aNextPacket->mType;
+			OwnedHandle<SeedPacket> &aNextPacket = mSeedPackets[i + 1];
+			aSeedPacket = std::move(aNextPacket);
 			aSeedPacket->mOffsetX = aNextPacket->mOffsetX + SEED_PACKET_WIDTH + 1;
 		}
 
@@ -1185,7 +1198,7 @@ int SeedBank::GetNumSeedsOnConveyorBelt()
 {
 	for (int i = 0; i < mNumPackets; i++)
 	{
-		if (mSeedPackets[i].mType == OldSeedType::SEED_NONE)
+		if (mSeedPackets[i].IsNull())
 		{
 			return i;
 		}
@@ -1198,7 +1211,7 @@ int SeedBank::CountOfTypeOnConveyorBelt(OldSeedType theSeedType)
 	int aCount = 0;
 	for (int i = 0; i < mNumPackets; i++)
 	{
-		if (mSeedPackets[i].mType == theSeedType)
+		if (mSeedPackets[i] && mSeedPackets[i]->mType == theSeedType)
 		{
 			aCount++;
 		}
@@ -1206,20 +1219,22 @@ int SeedBank::CountOfTypeOnConveyorBelt(OldSeedType theSeedType)
 	return aCount;
 }
 
-void SeedPacket::SetPacketType(OldSeedType theSeedType, OldSeedType theImitaterType)
+SeedPacket &SeedBank::CreateSeedAtIndex(int theIndex, OldSeedType theSeedType, OldSeedType theImitaterType)
 {
-	mType = theSeedType;
-	mImitaterType = theImitaterType;
-	mRefreshCounter = 0;
-	mRefreshTime = 0;
-	mRefreshing = false;
-	mActive = true;
+	mSeedPackets[theIndex] = {SeedType::FromOldSeedType(theSeedType)};
+	SeedPacket &aPacket = mSeedPackets[theIndex];
+	aPacket.mImitaterType = theImitaterType;
+	aPacket.mBoard = mBoard;
+	aPacket.mApp = mApp;
 
 	OldSeedType aUseSeedType = theSeedType;
 	if (theSeedType == OldSeedType::SEED_IMITATER && theImitaterType != OldSeedType::SEED_NONE)
 	{
 		aUseSeedType = theImitaterType;
 	}
+	
+	aPacket.mX = mBoard->GetSeedPacketPositionX(theIndex);
+	aPacket.mY = 8;
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
@@ -1227,29 +1242,31 @@ void SeedPacket::SetPacketType(OldSeedType theSeedType, OldSeedType theImitaterT
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND || mApp->IsIZombieLevel() ||
 		mApp->IsScaryPotterLevel() || mApp->IsWhackAZombieLevel() ||
 		(mApp->IsSurvivalMode() && mBoard->mChallenge->mSurvivalStage > 0))
-		return;
+		return aPacket;
 
 	const PlantType &aUsePlantType = PlantTypes::FromOldSeedType(aUseSeedType);
 
 	if ((Plant::IsUpgrade(aUsePlantType) && !gLawnApp->IsSurvivalMode()) ||
-		Plant::GetRefreshTime(mType, mImitaterType) == 5000)
+		Plant::GetRefreshTime(theSeedType, theImitaterType) == 5000)
 	{
-		mRefreshTime = 3500;
-		mRefreshing = true;
-		mActive = false;
+		aPacket.mRefreshTime = 3500;
+		aPacket.mRefreshing = true;
+		aPacket.mActive = false;
 	}
 	else if (Plant::IsUpgrade(aUsePlantType) && gLawnApp->IsSurvivalMode())
 	{
-		mRefreshTime = 8000;
-		mRefreshing = true;
-		mActive = false;
+		aPacket.mRefreshTime = 8000;
+		aPacket.mRefreshing = true;
+		aPacket.mActive = false;
 	}
-	else if (Plant::GetRefreshTime(mType, mImitaterType) == 3000)
+	else if (Plant::GetRefreshTime(theSeedType, theImitaterType) == 3000)
 	{
-		mRefreshTime = 2000;
-		mRefreshing = true;
-		mActive = false;
+		aPacket.mRefreshTime = 2000;
+		aPacket.mRefreshing = true;
+		aPacket.mActive = false;
 	}
+
+	return aPacket;
 }
 
 void SeedBank::UpdateConveyorBelt()
@@ -1259,10 +1276,10 @@ void SeedBank::UpdateConveyorBelt()
 	{
 		for (int i = 0; i < mNumPackets; i++)
 		{
-			SeedPacket *aSeedPacket = &mSeedPackets[i];
-			if (aSeedPacket->mOffsetX > 0)
+			SeedPacket &aSeedPacket = mSeedPackets[i];
+			if (aSeedPacket.mOffsetX > 0)
 			{
-				aSeedPacket->mOffsetX = std::max(aSeedPacket->mOffsetX - 1, 0);
+				aSeedPacket.mOffsetX = std::max(aSeedPacket.mOffsetX - 1, 0);
 			}
 		}
 
@@ -1276,7 +1293,8 @@ void SeedBank::UpdateWidth()
 	mWidth = IMAGE_SEEDBANK->GetWidth() + mBoard->GetSeedBankExtraWidth();
 	for (int i = 0; i < mNumPackets; i++)
 	{
-		mSeedPackets[i].mX = mBoard->GetSeedPacketPositionX(i);
+		if (!mSeedPackets[i].IsNull())
+			mSeedPackets[i]->mX = mBoard->GetSeedPacketPositionX(i);
 	}
 }
 
@@ -1284,8 +1302,8 @@ void SeedBank::RefreshAllPackets()
 {
 	for (int i = 0; i < mNumPackets; i++)
 	{
-		SeedPacket *aSeedPacket = &mSeedPackets[i];
-		if (aSeedPacket->mType == OldSeedType::SEED_NONE)
+		SeedPacket *aSeedPacket = mSeedPackets[i];
+		if (!aSeedPacket)
 		{
 			break;
 		}

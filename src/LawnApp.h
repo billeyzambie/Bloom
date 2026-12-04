@@ -594,14 +594,8 @@ class BLOOM_API LawnApp : public SexyApp
 	/// @brief Close the StoreScreen
 	void KillStoreScreen();
 
-	/// @brief Check if we have a SeedType
-	/// @param theSeedType The SeedType to check
-	/// @return True if we have the SeedType, false otherwise
 	bool HasSeedType(OldSeedType theSeedType);
 
-	/// @brief Check if we have a SeedType
-	/// @param theSeedType The SeedType to check
-	/// @return True if we have the SeedType, false otherwise
 	bool SeedTypeAvailable(OldSeedType theSeedType);
 
 	/// @brief End the Level

@@ -10,6 +10,7 @@
 #include "Actor/Plant.h"
 #include "Zombie.h"
 #include "Projectile/Projectile.h"
+#include "Seed/SeedPacket.h"
 #include "Coin.h"
 #include "LawnMower.h"
 #include "GridItem.h"
@@ -113,6 +114,7 @@ class BLOOM_API Board : public Widget, public ButtonListener
 	DataArray<Zombie> mZombies;
 	BloomDataArray<Plant> mPlants;
 	BloomDataArray<Projectile> mProjectiles;
+	BloomDataArray<SeedPacket> mSeedPackets;
 	DataArray<Coin> mCoins;
 	DataArray<LawnMower> mLawnMowers;
 	DataArray<GridItem> mGridItems;
@@ -266,6 +268,8 @@ class BLOOM_API Board : public Widget, public ButtonListener
 	/// @brief Dispose of the Board objects manually
 	void DisposeBoard();
 
+
+
 	/// @return Total value of the Sun that is being collected
 	int CountSunBeingCollected();
 
@@ -310,6 +314,8 @@ class BLOOM_API Board : public Widget, public ButtonListener
 	/// @param theProjectileType The type of Projectile to setup
 	Projectile *AddProjectile(int theX, int theY, int theRenderOrder, int theRow,
 							  const ProjectileType &theProjectileType, GameObject *theProjectileOwner);
+
+	SeedPacket *AddSeedPacket(const SeedType &theSeedType);
 
 	/// @brief Add a Coin to the Board
 	/// @param theX The Coin X coordinate
@@ -643,6 +649,8 @@ class BLOOM_API Board : public Widget, public ButtonListener
 	/// @return True if we find a new Projectile, false otherwise
 	/// @param theProjectile Reference to a Projectile to iterate
 	bool IterateProjectiles(Projectile *&theProjectile);
+	
+	bool IterateSeedPackets(SeedPacket *&theSeedPacket);
 
 	/// @return True if we find a new Coin, false otherwise
 	/// @param theCoin Reference to a Coin to iterate
