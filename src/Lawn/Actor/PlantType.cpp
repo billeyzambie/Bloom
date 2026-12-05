@@ -1,6 +1,8 @@
 #include "PlantType.h"
 #include "Plant.h"
 #include "../Sexy.TodLib/TodDebug.h"
+#include "../Registries.h"
+#include "../Seed/SeedPacket.h"
 
 PlantType::PlantType(
 	const std::string &theModName,
@@ -23,8 +25,17 @@ void PlantType::CopyFrom(const PlantType &theOther)
 {
 	mAttributeBaseValues = theOther.mAttributeBaseValues;
 	mBaseReanim = theOther.mBaseReanim;
-	mSunCost = theOther.mSunCost;
-	mRefreshTime = theOther.mRefreshTime;
+	mBaseSeedType = theOther.mBaseSeedType;
+}
+
+void PlantType::MakeSimpleSeedType(const SeedAttributes &theAttributes)
+{
+	TOD_ASSERT(!mBaseSeedType);
+	mBaseSeedType = RegisterTypeOf<SeedPacket>(
+		mResourceId.CreateNamespaceString(),
+		mResourceId.CreateBarePathString(),
+		theAttributes
+	);
 }
 
 void PlantType::Update(const LawnApp &theLawnApp)

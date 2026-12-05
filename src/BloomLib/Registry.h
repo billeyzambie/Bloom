@@ -15,6 +15,7 @@ class LawnApp;
 class BLOOM_API IRegistry
 {
   public:
+	virtual void Open() = 0;
 	virtual void Run() = 0;
 	virtual void Freeze() = 0;
 	virtual void Update(const LawnApp &theLawnApp) = 0;
@@ -27,7 +28,7 @@ template <class T> class BLOOM_API Registry : public IRegistry
 	enum State
 	{
 		NOT_YET,
-		RAN,
+		OPEN,
 		FROZEN
 	};
 
@@ -84,7 +85,7 @@ template <class T> class BLOOM_API Registry : public IRegistry
 			);
 			auto *aHolderPtr = aHolder.get();
 			mHolders.push_back(std::move(aHolder));
-			if (mState == RAN)
+			if (mState == OPEN)
 			{
 				SupplyHolder(*aHolderPtr, anId);
 			}
@@ -101,7 +102,7 @@ template <class T> class BLOOM_API Registry : public IRegistry
 			);
 			auto *aHolderPtr = aHolder.get();
 			mHolders.push_back(std::move(aHolder));
-			if (mState == RAN)
+			if (mState == OPEN)
 			{
 				SupplyHolder(*aHolderPtr, anId);
 			}
@@ -149,21 +150,22 @@ template <class T> class BLOOM_API Registry : public IRegistry
 	{
 		return mNextId;
 	}
-	virtual void Run() override
+	virtual void Open() override
 	{
 		TOD_ASSERT(mState == NOT_YET);
-
+		mState = OPEN;
+	}
+	virtual void Run() override
+	{
 		for (int i = 0; i < mNextId; i++)
 		{
 			RegistryHolder<T> &aHolder = *mHolders[i];
 			SupplyHolder(aHolder, i);
 		}
-
-		mState = RAN;
 	}
 	virtual void Freeze() override
 	{
-		TOD_ASSERT(mState == RAN);
+		TOD_ASSERT(mState == OPEN);
 		mState = FROZEN;
 	}
 	virtual void Update(const LawnApp &theLawnApp) override

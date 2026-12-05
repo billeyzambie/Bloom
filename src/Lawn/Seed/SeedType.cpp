@@ -2,6 +2,7 @@
 
 #include "SeedPacket.h"
 #include "../../Sexy.TodLib/TodDebug.h"
+#include "../Registries.h"
 
 SeedType::SeedType(
 	const std::string &theModName,
@@ -50,8 +51,7 @@ SeedPacket *SeedType::MoveInstance(void *theDestinationBuffer, void *theSourceBu
 	//return new (theDestinationBuffer) SeedPacket(std::move(*reinterpret_cast<SeedPacket *>(theSourceBuffer)));
 }
 
-const SeedType &SeedType::FromOldSeedType(OldSeedType theOldSeedType)
+const SeedType &SeedType::FromOldSeedType(int theOldSeedType)
 {
-	TOD_ASSERT(false, "TODO");
-	return *(const SeedType *)nullptr;
+	return Registries::SEEDS.GetByNumericalId(theOldSeedType);
 }
