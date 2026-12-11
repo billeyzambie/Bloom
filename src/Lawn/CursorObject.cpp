@@ -15,7 +15,7 @@ CursorObject::CursorObject() : GameObject(GameObjectType::OBJECT_TYPE_NONE)
 {
 	mType = OldSeedType::SEED_NONE;
 	mImitaterType = OldSeedType::SEED_NONE;
-	mSeedBankIndex = -1;
+	mSeedPacket = {};
 	mX = 0;
 	mY = 0;
 	mCursorType = CursorType::CURSOR_TYPE_NORMAL;

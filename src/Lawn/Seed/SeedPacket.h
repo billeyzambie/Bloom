@@ -21,6 +21,7 @@ class BLOOM_API SeedPacket final : public GameObject
 	template <class T> using TypeT = Type;
 
 	const SeedType &mType;
+	SeedAttributes mAttributes;
 	bool mDead;
 	int mRefreshCounter;
 	int mRefreshTime;
@@ -132,43 +133,5 @@ class SeedBank : public GameObject
 	/// @brief Refresh all the Packets in the SeedBank
 	void RefreshAllPackets();
 };
-
-/// @brief Draw the Seed Preview on the Packet
-/// @param g Graphics object
-/// @param x The Y Coordinate
-/// @param y The X coordinate
-/// @param theSeedType The SeedType to draw
-/// @param theImitaterType The SeedType if theSeedType == SeedType::SEED_IMITATER
-/// @param theOffsetX The X offset
-/// @param theOffsetY The Y offset
-/// @param theScale The scale of the preview
-void SeedPacketDrawSeed(Graphics *g,
-						float x,
-						float y,
-						OldSeedType theSeedType,
-						OldSeedType theImitaterType,
-						float theOffsetX,
-						float theOffsetY,
-						float theScale);
-
-/// @brief Draw the Seed Preview on the Packet
-/// @param g Graphics object
-/// @param x The Y Coordinate
-/// @param y The X coordinate
-/// @param theSeedType The SeedType to draw
-/// @param theImitaterType The SeedType if theSeedType == SeedType::SEED_IMITATER
-/// @param thePercentDark How much time is left until the Packet has refreshed
-/// @param theGrayness A level of grayness to be rendered ontop (0-255)
-/// @param theDrawCost Should it draw the price of the Packet
-/// @param theUseCurrentCost Draw the current cost of the Packet
-void DrawSeedPacket(Graphics *g,
-					float x,
-					float y,
-					OldSeedType theSeedType,
-					OldSeedType theImitaterType,
-					float thePercentDark,
-					int theGrayness,
-					bool theDrawCost,
-					bool theUseCurrentCost);
 
 #endif

@@ -1304,7 +1304,7 @@ void Coin::Collect()
 		for (int i = 0; i < mBoard->mSeedBank->mNumPackets; i++)
 		{
 			SeedPacket *aSeedPacket = mBoard->mSeedBank->mSeedPackets[i];
-			int aCost = mBoard->GetCurrentPlantCost(aSeedPacket->mType, aSeedPacket->mImitaterType);
+			int aCost = aSeedPacket->mAttributes.mSunCost;
 			int aSunProfit = mBoard->mSunMoney + mBoard->CountSunBeingCollected() - aCost;
 			if (aSunProfit >= 0 && aSunProfit < GetSunValue())
 			{

@@ -2018,21 +2018,18 @@ bool Board::IsPlantInCursor()
 
 OldSeedType Board::GetSeedTypeInCursor()
 {
-	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_WHEEELBARROW)
-	{
-		PottedPlant *aPottedPlant = mApp->mZenGarden->GetPottedPlantInWheelbarrow();
-		if (aPottedPlant)
-		{
-			TOD_ASSERT(aPottedPlant->mPlantType);
-			return *aPottedPlant->mPlantType;
-		}
-	}
+	//TODO: remove this assert if it never hits
+	TOD_ASSERT(mCursorObject->mCursorType == CursorType::CURSOR_TYPE_WHEEELBARROW);
+	PottedPlant *aPottedPlant = mApp->mZenGarden->GetPottedPlantInWheelbarrow();
+	TOD_ASSERT(aPottedPlant);	
+	TOD_ASSERT(aPottedPlant->mPlantType);
+	return *aPottedPlant->mPlantType;
 
-	if (!IsPlantInCursor())
-	{
-		return OldSeedType::SEED_NONE;
-	}
-	return mCursorObject->mType == OldSeedType::SEED_IMITATER ? mCursorObject->mImitaterType : mCursorObject->mType;
+	//if (!IsPlantInCursor())
+	//{
+	//	return OldSeedType::SEED_NONE;
+	//}
+	//return mCursorObject->mType == OldSeedType::SEED_IMITATER ? mCursorObject->mImitaterType : mCursorObject->mType;
 }
 
 void Board::RefreshSeedPacketFromCursor()
@@ -2043,8 +2040,8 @@ void Board::RefreshSeedPacketFromCursor()
 	}
 	else if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_BANK)
 	{
-		TOD_ASSERT(mCursorObject->mSeedBankIndex >= 0 && mCursorObject->mSeedBankIndex < mSeedBank->mNumPackets);
-		mSeedBank->mSeedPackets[mCursorObject->mSeedBankIndex]->Activate();
+		TOD_ASSERT(!mCursorObject->mSeedPacket.IsNull());
+		mCursorObject->mSeedPacket->Activate();
 	}
 	ClearCursor();
 }
@@ -3587,7 +3584,7 @@ void Board::UpdateToolTip()
 		mToolTip->SetLabel(StrFormat("%s", Plant::GetNameString(aSeedPacket->mType, aUseSeedType).c_str()));
 	}
 
-	int aPlantCost = GetCurrentPlantCost(aSeedPacket->mType, aSeedPacket->mImitaterType);
+	int aPlantCost = aSeedPacket->mAttributes.mSunCost;
 	if (mApp->mEasyPlantingCheat)
 	{
 		mToolTip->SetWarningText("FREE_PLANTING_CHEAT");
@@ -3943,7 +3940,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 	if (!mApp->mEasyPlantingCheat && mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_BANK &&
 		!HasConveyorBeltSeedBank())
 	{
-		if (!TakeSunMoney(GetCurrentPlantCost(aPlantingSeedType, OldSeedType::SEED_NONE)))
+		if (!TakeSunMoney(mCursorObject->mSeedPacket->mAttributes.mSunCost))
 		{
 			return;
 		}
@@ -4029,7 +4026,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 			aPlant->mWakeUpCounter = aWakeUpCounter;
 		}
 
-		mSeedBank->mSeedPackets[mCursorObject->mSeedBankIndex]->WasPlanted();
+		mCursorObject->mSeedPacket->WasPlanted();
 	}
 	else
 	{
@@ -4758,7 +4755,7 @@ void Board::ClearCursor()
 
 	mCursorObject->mType = OldSeedType::SEED_NONE;
 	mCursorObject->mCursorType = CursorType::CURSOR_TYPE_NORMAL;
-	mCursorObject->mSeedBankIndex = -1;
+	mCursorObject->mSeedPacket = {};
 	mCursorObject->mCoinID = CoinID::COINID_NULL;
 	mCursorObject->mDuplicatorPlantID = PlantID::PLANTID_NULL;
 	mCursorObject->mCobCannonPlantID = PlantID::PLANTID_NULL;
@@ -10749,22 +10746,6 @@ void Board::RemoveParticleByType(ParticleEffect theEffectType)
 			aParticle->ParticleSystemDie();
 		}
 	}
-}
-
-bool Board::PlantUsesAcceleratedPricing(OldSeedType theSeedType)
-{
-	const PlantType *aPlantType = PlantTypes::FromOptionalOldSeedType(theSeedType);
-	return aPlantType &&Plant::IsUpgrade(*aPlantType) && mApp->IsSurvivalEndless(mApp->mGameMode);
-}
-
-int Board::GetCurrentPlantCost(OldSeedType theSeedType, OldSeedType theImitaterType)
-{
-	int aCost = Plant::GetCost(theSeedType, theImitaterType);
-	if (PlantUsesAcceleratedPricing(theSeedType))
-	{
-		aCost += CountPlantByType(PlantTypes::FromOldSeedType(theSeedType)) * 50;
-	}
-	return aCost;
 }
 
 bool Board::CanUseGameObject(GameObjectType theGameObject)

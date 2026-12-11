@@ -34,7 +34,11 @@ void PlantType::MakeSimpleSeedType(const SeedAttributes &theAttributes)
 	mBaseSeedType = RegisterTypeOf<SeedPacket>(
 		mResourceId.CreateNamespaceString(),
 		mResourceId.CreateBarePathString(),
-		theAttributes
+		theAttributes,
+		[=](SeedType &theType)
+		{
+			theType.mPlantType = this;
+		}
 	);
 }
 

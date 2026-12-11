@@ -2,14 +2,17 @@
 #define __CURSOROBJECT_H__
 
 #include "GameObject.h"
+#include "../BloomLib/Handle.h"
+
+class SeedPacket;
 
 class CursorObject : public GameObject
 {
   public:
-	int mSeedBankIndex;
 	OldSeedType mType;
 	OldSeedType mImitaterType;
 	CursorType mCursorType;
+	Handle<SeedPacket> mSeedPacket;
 	CoinID mCoinID;
 	PlantID mGlovePlantID;
 	PlantID mDuplicatorPlantID;

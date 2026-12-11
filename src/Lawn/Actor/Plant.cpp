@@ -4233,7 +4233,7 @@ void Plant::MouseDown(int x, int y, int theClickCount)
 		mBoard->ClearCursor();
 		mBoard->mCursorObject->mType = OldSeedType::SEED_NONE;
 		mBoard->mCursorObject->mCursorType = CursorType::CURSOR_TYPE_COBCANNON_TARGET;
-		mBoard->mCursorObject->mSeedBankIndex = -1;
+		mBoard->mCursorObject->mSeedPacket = {};
 		mBoard->mCursorObject->mCoinID = CoinID::COINID_NULL;
 		mBoard->mCursorObject->mCobCannonPlantID = (PlantID)mBoard->mPlants.DataArrayGetID(this);
 		mBoard->mCobCannonCursorDelayCounter = 30;
@@ -5046,86 +5046,6 @@ void Plant::Die()
 #endif
 }
 
-int Plant::GetCost(OldSeedType theSeedType, OldSeedType theImitaterType)
-{
-	if (gLawnApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
-		gLawnApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST)
-	{
-		if (theSeedType == OldSeedType::SEED_REPEATER)
-		{
-			return 1000;
-		}
-		else if (theSeedType == OldSeedType::SEED_FUMESHROOM)
-		{
-			return 500;
-		}
-		else if (theSeedType == OldSeedType::SEED_TALLNUT)
-		{
-			return 250;
-		}
-		else if (theSeedType == OldSeedType::SEED_BEGHOULED_BUTTON_SHUFFLE)
-		{
-			return 100;
-		}
-		else if (theSeedType == OldSeedType::SEED_BEGHOULED_BUTTON_CRATER)
-		{
-			return 200;
-		}
-	}
-
-	switch (theSeedType)
-	{
-	case OldSeedType::SEED_SLOT_MACHINE_SUN:
-		return 0;
-	case OldSeedType::SEED_SLOT_MACHINE_DIAMOND:
-		return 0;
-	case OldSeedType::SEED_ZOMBIQUARIUM_SNORKLE:
-		return 100;
-	case OldSeedType::SEED_ZOMBIQUARIUM_TROPHY:
-		return 1000;
-	case OldSeedType::SEED_ZOMBIE_NORMAL:
-		return 50;
-	case OldSeedType::SEED_ZOMBIE_TRAFFIC_CONE:
-		return 75;
-	case OldSeedType::SEED_ZOMBIE_POLEVAULTER:
-		return 75;
-	case OldSeedType::SEED_ZOMBIE_PAIL:
-		return 125;
-	case OldSeedType::SEED_ZOMBIE_LADDER:
-		return 150;
-	case OldSeedType::SEED_ZOMBIE_DIGGER:
-		return 125;
-	case OldSeedType::SEED_ZOMBIE_BUNGEE:
-		return 125;
-	case OldSeedType::SEED_ZOMBIE_FOOTBALL:
-		return 175;
-	case OldSeedType::SEED_ZOMBIE_BALLOON:
-		return 150;
-	case OldSeedType::SEED_ZOMBIE_SCREEN_DOOR:
-		return 100;
-	case OldSeedType::SEED_ZOMBONI:
-		return 175;
-	case OldSeedType::SEED_ZOMBIE_POGO:
-		return 200;
-	case OldSeedType::SEED_ZOMBIE_DANCER:
-		return 350;
-	case OldSeedType::SEED_ZOMBIE_GARGANTUAR:
-		return 300;
-	case OldSeedType::SEED_ZOMBIE_IMP:
-		return 50;
-	default: {
-		if (theSeedType == OldSeedType::SEED_IMITATER && theImitaterType != OldSeedType::SEED_NONE)
-		{
-			return PlantTypes::FromOldSeedType(theImitaterType).mSunCost;
-		}
-		else
-		{
-			return PlantTypes::FromOldSeedType(theSeedType).mSunCost;
-		}
-	}
-	}
-}
-
 SexyString Plant::GetNameString(OldSeedType theSeedType, OldSeedType theImitaterType)
 {
 	const PlantType &aPlantType = PlantTypes::FromOldSeedType(theSeedType);
@@ -5148,25 +5068,6 @@ SexyString Plant::GetToolTip(OldSeedType theSeedType)
 	const PlantType &aPlantType = PlantTypes::FromOldSeedType(theSeedType);
 	SexyString aToolTip = StrFormat("[%s_TOOLTIP]", aPlantType.mResourceId.CStr());
 	return TodStringTranslate(aToolTip);
-}
-
-int Plant::GetRefreshTime(OldSeedType theSeedType, OldSeedType theImitaterType)
-{
-	if (Challenge::IsZombieSeedType(theSeedType))
-	{
-		return 0;
-	}
-
-	if (theSeedType == OldSeedType::SEED_IMITATER && theImitaterType != OldSeedType::SEED_NONE)
-	{
-		const PlantType &aPlantType = PlantTypes::FromOldSeedType(theImitaterType);
-		return aPlantType.mRefreshTime;
-	}
-	else
-	{
-		const PlantType &aPlantType = PlantTypes::FromOldSeedType(theSeedType);
-		return aPlantType.mRefreshTime;
-	}
 }
 
 bool Plant::IsNocturnal(const PlantType &thePlantType)

@@ -18,6 +18,7 @@ SeedPacket::SeedPacket(const SeedType &theType)
 	: GameObject(GameObjectType::OBJECT_TYPE_SEEDPACKET),
 	mType(theType)
 {
+	mAttributes = mType.mAttributes;
 	mDead = false;
 	mSlotMachiningPosition = 0.0f;
 	mImitaterType = OldSeedType::SEED_NONE;
@@ -39,7 +40,7 @@ void SeedPacket::Sync(BoundedSync &theSync)
 {
 	theSync.SyncBytes(&mX, sizeof(GameObject) - offsetof(GameObject, mX));
 	theSync.SyncBytes(&mDead, sizeof(SeedPacket) - offsetof(SeedPacket, mDead));
-	//theSync.SyncBytes(&mAttributes.mWidth, sizeof(PlantAttributes) - offsetof(PlantAttributes, mWidth));
+	theSync.SyncBytes(&mAttributes.mSunCost, sizeof(SeedAttributes) - offsetof(SeedAttributes, mSunCost));
 }
 
 void SeedPacket::Die()
@@ -155,6 +156,34 @@ void SeedPacket::SetActivate(bool theActive)
 
 void SeedPacket::Update()
 {
+	mAttributes = mType.mAttributes;
+	if (mImitaterType != OldSeedType::SEED_NONE)
+		mAttributes = SeedType::FromOldSeedType(mImitaterType).mAttributes;
+	
+	if (gLawnApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
+		gLawnApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST)
+	{
+		if (mType.GetNumericalId() == OldSeedType::SEED_REPEATER)
+		{
+			mAttributes.mSunCost = 1000;
+		}
+		else if (mType.GetNumericalId() == OldSeedType::SEED_FUMESHROOM)
+		{
+			mAttributes.mSunCost = 500;
+		}
+		else if (mType.GetNumericalId() == OldSeedType::SEED_TALLNUT)
+		{
+			mAttributes.mSunCost = 250;
+		}
+	}
+
+	const PlantType *aPlantType = mType.mPlantType;
+
+	if (aPlantType && Plant::IsUpgrade(*aPlantType) && mApp->IsSurvivalEndless(mApp->mGameMode))
+	{
+		mAttributes.mSunCost += mBoard->CountPlantByType(*aPlantType) * 50;
+	}
+
 	if (mApp->mGameScene != GameScenes::SCENE_PLAYING)
 	{
 		return;
@@ -290,20 +319,18 @@ void SeedPacketDrawSeed(Graphics *g,
 	}
 }
 
-void DrawSeedPacket(Graphics *g,
+static void DrawSeedPacket(Graphics *g,
 					float x,
 					float y,
-					OldSeedType theSeedType,
-					OldSeedType theImitaterType,
+					SeedPacket &theSeedPacket,
 					float thePercentDark,
 					int theGrayness,
-					bool theDrawCost,
-					bool theUseCurrentCost)
+					bool theDrawCost)
 {
-	OldSeedType aSeedType = theSeedType;
-	if (aSeedType == OldSeedType::SEED_IMITATER && theImitaterType != OldSeedType::SEED_NONE)
+	const SeedType *aSeedType = &theSeedPacket.mType;
+	if (aSeedType->mPlantType == PlantTypes::IMITATER && theSeedPacket.mImitaterType != OldSeedType::SEED_NONE)
 	{
-		aSeedType = theImitaterType;
+		aSeedType = &SeedType::FromOldSeedType(theSeedPacket.mImitaterType);
 	}
 
 	if (theGrayness != 255)
@@ -317,16 +344,16 @@ void DrawSeedPacket(Graphics *g,
 		g->SetColorizeImages(true);
 	}
 
-	const PlantType *aPlantType = PlantTypes::FromOptionalOldSeedType(aSeedType);
+	const PlantType *aPlantType = aSeedType->mPlantType;
 
-	int aPacketBackground = theSeedType == OldSeedType::SEED_IMITATER					 ? 0
+	int aPacketBackground = theSeedPacket.mType == OldSeedType::SEED_IMITATER					 ? 0
 							: aPlantType && Plant::IsUpgrade(*aPlantType)							 ? 1
-							: theSeedType == OldSeedType::SEED_BEGHOULED_BUTTON_CRATER	 ? 3
-							: theSeedType == OldSeedType::SEED_BEGHOULED_BUTTON_SHUFFLE ? 4
-							: theSeedType == OldSeedType::SEED_SLOT_MACHINE_SUN		 ? 5
-							: theSeedType == OldSeedType::SEED_SLOT_MACHINE_DIAMOND	 ? 6
-							: theSeedType == OldSeedType::SEED_ZOMBIQUARIUM_SNORKLE	 ? 7
-							: theSeedType == OldSeedType::SEED_ZOMBIQUARIUM_TROPHY		 ? 8
+							: *aSeedType == OldSeedType::SEED_BEGHOULED_BUTTON_CRATER	 ? 3
+							: *aSeedType == OldSeedType::SEED_BEGHOULED_BUTTON_SHUFFLE ? 4
+							: *aSeedType == OldSeedType::SEED_SLOT_MACHINE_SUN		 ? 5
+							: *aSeedType == OldSeedType::SEED_SLOT_MACHINE_DIAMOND	 ? 6
+							: *aSeedType == OldSeedType::SEED_ZOMBIQUARIUM_SNORKLE	 ? 7
+							: *aSeedType == OldSeedType::SEED_ZOMBIQUARIUM_TROPHY		 ? 8
 																					 : 2;
 
 	if (g->mScaleX > 1 && !mIgnorePacketSpriteScale)
@@ -345,7 +372,7 @@ void DrawSeedPacket(Graphics *g,
 	bool aDrawSeedInMiddle = true;
 	float aOffsetX = 5.0f;
 	float aOffsetY = 8.0f;
-	switch (aSeedType)
+	switch (*aSeedType)
 	{
 	case OldSeedType::SEED_TALLNUT:
 		aScale = 0.3f;
@@ -541,14 +568,14 @@ void DrawSeedPacket(Graphics *g,
 	}
 	if (((LawnApp *)gSexyAppBase)->mGameMode == GameMode::GAMEMODE_CHALLENGE_BIG_TIME)
 	{
-		if (aSeedType == OldSeedType::SEED_WALLNUT || aSeedType == OldSeedType::SEED_SUNFLOWER ||
-			aSeedType == OldSeedType::SEED_MARIGOLD)
+		if (*aSeedType == OldSeedType::SEED_WALLNUT || *aSeedType == OldSeedType::SEED_SUNFLOWER ||
+			*aSeedType == OldSeedType::SEED_MARIGOLD)
 		{
 			aOffsetX = 16.0f;
 			aOffsetY = 34.0f;
 		}
 	}
-	if (aSeedType == OldSeedType::SEED_GIANT_WALLNUT)
+	if (*aSeedType == OldSeedType::SEED_GIANT_WALLNUT)
 	{
 		aScale *= 0.75f;
 		aOffsetX = 52.0f;
@@ -558,7 +585,7 @@ void DrawSeedPacket(Graphics *g,
 	aOffsetY = g->mScaleY * (aOffsetY + 1.0f);
 	if (aDrawSeedInMiddle)
 	{
-		SeedPacketDrawSeed(g, x, y, theSeedType, theImitaterType, aOffsetX, aOffsetY, aScale);
+		SeedPacketDrawSeed(g, x, y, theSeedPacket.mType, theSeedPacket.mImitaterType, aOffsetX, aOffsetY, aScale);
 	}
 
 	if (thePercentDark > 0.0f)
@@ -572,28 +599,13 @@ void DrawSeedPacket(Graphics *g,
 			&aPlantG, Sexy::IMAGE_SEEDS, x, y, aPacketBackground, 0, aPlantG.mScaleX, aPlantG.mScaleY);
 		if (aDrawSeedInMiddle)
 		{
-			SeedPacketDrawSeed(&aPlantG, x, y, theSeedType, theImitaterType, aOffsetX, aOffsetY, aScale);
+			SeedPacketDrawSeed(&aPlantG, x, y, theSeedPacket.mType, theSeedPacket.mImitaterType, aOffsetX, aOffsetY, aScale);
 		}
 	}
 
 	if (theDrawCost)
 	{
-		SexyString aCostStr;
-		if (gLawnApp->mBoard && gLawnApp->mBoard->PlantUsesAcceleratedPricing(aSeedType))
-		{
-			if (theUseCurrentCost)
-			{
-				aCostStr = StrFormat("%d", gLawnApp->mBoard->GetCurrentPlantCost(theSeedType, theImitaterType));
-			}
-			else
-			{
-				aCostStr = StrFormat("%d+", Plant::GetCost(theSeedType, theImitaterType));
-			}
-		}
-		else
-		{
-			aCostStr = StrFormat("%d", Plant::GetCost(theSeedType, theImitaterType));
-		}
+		SexyString aCostStr = StrFormat("%d", theSeedPacket.mAttributes.mSunCost);
 
 		Font *aTextFont = Sexy::FONT_PICO129;
 		int aTextOffsetX = 32 - aTextFont->StringWidth(aCostStr);
@@ -641,9 +653,10 @@ void SeedPacket::Draw(Graphics *g)
 		Graphics aClipG(*g);
 		aClipG.ClipRect(0, 0, mWidth, mHeight);
 
-		DrawSeedPacket(&aClipG, 0.0f, aOffsetY, mType, OldSeedType::SEED_NONE, 0.0f, 128, false, false);
+		DrawSeedPacket(&aClipG, 0.0f, aOffsetY, *this, 0.0f, 128, false);
 		DrawSeedPacket(
-			&aClipG, 0.0f, mHeight + aOffsetY, mSlotMachiningNextSeed, OldSeedType::SEED_NONE, 0.0f, 128, false, false);
+			//TODO: fix next seed packet in slot machine
+			&aClipG, 0.0f, mHeight + aOffsetY, *this, 0.0f, 128, false);
 	}
 	else
 	{
@@ -658,7 +671,7 @@ void SeedPacket::Draw(Graphics *g)
 		{
 			aDrawCost = false;
 		}
-		int aCost = mBoard->GetCurrentPlantCost(mType, mImitaterType);
+		int aCost = mAttributes.mSunCost;
 
 		int aGrayness = 255;
 		if ((mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED && !mActive) ||
@@ -700,7 +713,7 @@ void SeedPacket::Draw(Graphics *g)
 			aGrayness = 128;
 		}
 
-		DrawSeedPacket(g, mOffsetX, 0.0f, mType, mImitaterType, aPercentDark, aGrayness, aDrawCost, true);
+		DrawSeedPacket(g, mOffsetX, 0.0f, *this, aPercentDark, aGrayness, aDrawCost);
 	}
 }
 
@@ -729,7 +742,7 @@ bool SeedPacket::CanPickUp()
 			return false;
 		}
 
-		int aCost = mBoard->GetCurrentPlantCost(mType, mImitaterType);
+		int aCost = mAttributes.mSunCost;
 		if (!mBoard->CanTakeSunMoney(aCost) && !mBoard->HasConveyorBeltSeedBank())
 		{
 			return false;
@@ -790,7 +803,7 @@ void SeedPacket::MouseDown(int x, int y, int theClickCount)
 			return;
 		}
 
-		int aCost = mBoard->GetCurrentPlantCost(mType, mImitaterType);
+		int aCost = mAttributes.mSunCost;
 		if (!mBoard->CanTakeSunMoney(aCost) && !mBoard->HasConveyorBeltSeedBank())
 		{
 			mApp->PlaySample(SOUND_BUZZER);
@@ -897,7 +910,7 @@ void SeedPacket::MouseDown(int x, int y, int theClickCount)
 		mBoard->mCursorObject->mType = mType;
 		mBoard->mCursorObject->mImitaterType = mImitaterType;
 		mBoard->mCursorObject->mCursorType = CursorType::CURSOR_TYPE_PLANT_FROM_BANK;
-		mBoard->mCursorObject->mSeedBankIndex = mIndex;
+		mBoard->mCursorObject->mSeedPacket = *this;
 		mApp->PlaySample(SOUND_SEEDLIFT);
 
 		if (mBoard->mTutorialState == TutorialState::TUTORIAL_LEVEL_1_PICK_UP_PEASHOOTER)
@@ -959,7 +972,7 @@ void SeedPacket::WasPlanted()
 	{
 		mTimesUsed++;
 		mRefreshing = true;
-		mRefreshTime = Plant::GetRefreshTime(mType, mImitaterType);
+		mRefreshTime = mAttributes.mRefreshTime;
 	}
 }
 
@@ -1247,7 +1260,7 @@ SeedPacket &SeedBank::CreateSeedAtIndex(int theIndex, OldSeedType theSeedType, O
 	const PlantType &aUsePlantType = PlantTypes::FromOldSeedType(aUseSeedType);
 
 	if ((Plant::IsUpgrade(aUsePlantType) && !gLawnApp->IsSurvivalMode()) ||
-		Plant::GetRefreshTime(theSeedType, theImitaterType) == 5000)
+		aPacket.mAttributes.mRefreshTime == 5000)
 	{
 		aPacket.mRefreshTime = 3500;
 		aPacket.mRefreshing = true;
@@ -1259,7 +1272,7 @@ SeedPacket &SeedBank::CreateSeedAtIndex(int theIndex, OldSeedType theSeedType, O
 		aPacket.mRefreshing = true;
 		aPacket.mActive = false;
 	}
-	else if (Plant::GetRefreshTime(theSeedType, theImitaterType) == 3000)
+	else if (aPacket.mAttributes.mRefreshTime == 3000)
 	{
 		aPacket.mRefreshTime = 2000;
 		aPacket.mRefreshing = true;

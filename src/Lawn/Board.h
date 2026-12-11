@@ -1168,16 +1168,6 @@ class BLOOM_API Board : public Widget, public ButtonListener
 	/// @return Number of waves
 	int GetNumWavesPerFlag();
 
-	/// @return The SeedType's Cost
-	/// @param theSeedType The SeedType to check
-	/// @param theSeedType The theImitaterType to check incase theSeedType == SeedType::SEED_IMITATER
-	int GetCurrentPlantCost(OldSeedType theSeedType, OldSeedType theImitaterType);
-
-	/// @brief Does the Plant's price increase dynamically
-	/// @param theSeedType The SeedType to check
-	/// @return True if the Plant's price increase, false otherwise
-	bool PlantUsesAcceleratedPricing(OldSeedType theSeedType);
-
 	/// @brief Freeze the effects and animation on the Board for animations
 	/// @param theFreeze The freeze state
 	void FreezeEffectsForCutscene(bool theFreeze);

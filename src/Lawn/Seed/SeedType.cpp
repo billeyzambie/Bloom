@@ -12,10 +12,6 @@ SeedType::SeedType(
 	: BloomType(theModName, theTypeName),
 	mAttributeBaseValues(theAttributes), mAttributes(theAttributes)
 {
-	mFile = {
-		mResourceId.NamespaceView(),
-		"reanim/" + mResourceId.CreateBarePathString() + ".reanim"
-	};
 }
 
 SeedType::operator OldSeedType() const
@@ -28,9 +24,7 @@ SeedType::operator OldSeedType() const
 void SeedType::CopyFrom(const SeedType &theOther)
 {
 	mAttributeBaseValues = theOther.mAttributeBaseValues;
-	mFile = theOther.mFile;
-	mNoAtlas = theOther.mNoAtlas;
-	mPlantHasSeparateHead = theOther.mPlantHasSeparateHead;
+	mPlantType = theOther.mPlantType;
 }
 
 void SeedType::Update(const LawnApp &theLawnApp)
@@ -41,14 +35,12 @@ void SeedType::Update(const LawnApp &theLawnApp)
 
 SeedPacket *SeedType::Instantiate(void *theBuffer) const
 {
-	return nullptr;
-	//return new (theBuffer) SeedPacket(*this);
+	return new (theBuffer) SeedPacket(*this);
 }
 
 SeedPacket *SeedType::MoveInstance(void *theDestinationBuffer, void *theSourceBuffer) const
 {
-	return nullptr;
-	//return new (theDestinationBuffer) SeedPacket(std::move(*reinterpret_cast<SeedPacket *>(theSourceBuffer)));
+	return new (theDestinationBuffer) SeedPacket(std::move(*reinterpret_cast<SeedPacket *>(theSourceBuffer)));
 }
 
 const SeedType &SeedType::FromOldSeedType(int theOldSeedType)

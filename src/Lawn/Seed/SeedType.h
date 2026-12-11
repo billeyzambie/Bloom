@@ -5,6 +5,7 @@
 
 class SeedPacket;
 class LawnApp;
+class PlantType;
 
 //Seed recharge can be any integer, 
 //but it's recommended to make it one of these for consistency with vanilla
@@ -30,9 +31,7 @@ class BLOOM_API SeedType final : public BloomType
 	PatchHolder<SeedType> *mPatchHolder = nullptr;
 	Attributes mAttributeBaseValues;
 	Attributes mAttributes;
-	ResourcePath mFile;
-	bool mNoAtlas = false;
-	bool mPlantHasSeparateHead = false;
+	const PlantType *mPlantType = nullptr;
 	SeedType(
 		const std::string &theModName,
 		const std::string &theTypeName,

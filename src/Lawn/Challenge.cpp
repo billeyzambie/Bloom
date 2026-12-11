@@ -1477,7 +1477,7 @@ void Challenge::UpdateBeghouled()
 	if (mBoard->mSeedBank->mNumPackets > 4 && !mBoard->mAdvice->IsBeingDisplayed() &&
 		!mBoard->mHelpDisplayed[ADVICE_BEGHOULED_USE_CRATER_2])
 	{
-		int aCost = mBoard->GetCurrentPlantCost(SEED_BEGHOULED_BUTTON_CRATER, SEED_NONE);
+		int aCost = mBoard->mSeedBank->mSeedPackets[4]->mAttributes.mSunCost;
 		if (mBoard->CanTakeSunMoney(aCost) && BeghouledCanClearCrater() && !mBoard->HasLevelAwardDropped())
 		{
 			mBoard->DisplayAdvice(
@@ -3462,7 +3462,7 @@ void Challenge::BeghouledPacketClicked(SeedPacket *theSeedPacket)
 	}
 	*/
 
-	int aPacketCost = mBoard->GetCurrentPlantCost(theSeedPacket->mType, SEED_NONE);
+	int aPacketCost = theSeedPacket->mAttributes.mSunCost;
 	if (!mBoard->CanTakeSunMoney(aPacketCost))
 		return;
 
@@ -3573,7 +3573,7 @@ Zombie *Challenge::ZombiquariumSpawnSnorkle()
 
 void Challenge::ZombiquariumPacketClicked(SeedPacket *theSeedPacket)
 {
-	int aCost = mBoard->GetCurrentPlantCost(theSeedPacket->mType, SEED_NONE);
+	int aCost = theSeedPacket->mAttributes.mSunCost;
 	if (mBoard->CanTakeSunMoney(aCost))
 	{
 		if (theSeedPacket->mType == SEED_ZOMBIQUARIUM_SNORKLE)
@@ -4348,18 +4348,19 @@ void Challenge::IZombieMouseDownWithZombie(int theX, int theY, int theClickCount
 		int aGridY = mBoard->PlantingPixelToGridY(theX, theY, aSeedType);
 		if (aGridX != -1 && aGridY != -1 && theClickCount)
 		{
+			SeedPacket *aPacket = mBoard->mCursorObject->mSeedPacket;
+			TOD_ASSERT(aPacket);
 			if (CanPlantAt(aGridX, aGridY, aSeedType) == PLANTING_OK)
 			{
-				if (mApp->mEasyPlantingCheat || mBoard->TakeSunMoney(mBoard->GetCurrentPlantCost(aSeedType, SEED_NONE)))
+				if (mApp->mEasyPlantingCheat 
+					|| mBoard->TakeSunMoney(aPacket->mAttributes.mSunCost))
 				{
 					mBoard->ClearAdvice(ADVICE_I_ZOMBIE_LEFT_OF_LINE);
 					mBoard->ClearAdvice(ADVICE_I_ZOMBIE_NOT_PASSED_LINE);
 					ZombieType aZombieType = IZombieSeedTypeToZombieType(aSeedType);
 					IZombiePlaceZombie(aZombieType, aGridX, aGridY);
 
-					TOD_ASSERT(mBoard->mCursorObject->mSeedBankIndex >= 0 &&
-							   mBoard->mCursorObject->mSeedBankIndex < mBoard->mSeedBank->mNumPackets);
-					mBoard->mSeedBank->mSeedPackets[mBoard->mCursorObject->mSeedBankIndex]->WasPlanted();
+					aPacket->WasPlanted();
 					mApp->PlayFoley(FOLEY_PLANT);
 					mBoard->ClearCursor();
 				}

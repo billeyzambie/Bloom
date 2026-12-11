@@ -257,12 +257,6 @@ class BLOOM_API Plant final : public GameObject
 	/// @brief Launch a Treepeater shot
 	void LaunchThreepeater();
 
-	/// @brief Get the Plant's Sun Cost
-	/// @param theSeedType The Plant's SeedType
-	/// @param theImitaterType [OPTIONAL] The actual SeedType if theSeedType == SeedType::SEED_IMITATER
-	/// @return The sun cost
-	static int GetCost(OldSeedType theSeedType, OldSeedType theImitaterType = OldSeedType::SEED_NONE);
-
 	/// @brief Get the Plant's Name
 	/// @param theSeedType The Plant's SeedType
 	/// @param theImitaterType [OPTIONAL] The actual SeedType if theSeedType == SeedType::SEED_IMITATER
@@ -274,12 +268,6 @@ class BLOOM_API Plant final : public GameObject
 	/// @param theImitaterType [OPTIONAL] The actual SeedType if theSeedType == SeedType::SEED_IMITATER
 	/// @return The pre-translated tooltip label
 	static SexyString GetToolTip(OldSeedType theSeedType);
-
-	/// @brief Get the Plant's Refresh Timer
-	/// @param theSeedType The Plant's SeedType
-	/// @param theImitaterType [OPTIONAL] The actual SeedType if theSeedType == SeedType::SEED_IMITATER
-	/// @return The pre-translated tooltip label
-	static int GetRefreshTime(OldSeedType theSeedType, OldSeedType theImitaterType = OldSeedType::SEED_NONE);
 
 	/// @brief Is the Plant Nocturnal
 	/// @param thePlantType The Plant's SeedType
