@@ -30,6 +30,11 @@ bool StoreItemGroup::ExcludeFromSorting() const
 	return mAttributes.mUnavailable;
 }
 
+ListInsertion<StoreItemGroup> StoreItemGroup::GetInsertion() const
+{
+	return mInsertion;
+}
+
 void StoreItemGroup::Update(const LawnApp &theLawnApp)
 {
 	mAttributes = mAttributeBaseValues;

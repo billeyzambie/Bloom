@@ -39,6 +39,7 @@ class BLOOM_API StoreItemGroup final : public BloomType
 	virtual void CopyFrom(const StoreItemGroup &theOther);
 	void Update(const LawnApp &theLawnApp);
 	bool ExcludeFromSorting() const;
+	ListInsertion<StoreItemGroup> GetInsertion() const;
 };
 
 typedef StoreItemGroup::Attributes StoreItemGroupAttributes;

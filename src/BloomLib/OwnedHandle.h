@@ -5,6 +5,7 @@
 template <class T> struct OwnedHandle
 {
   private:
+	Board *mBoard = HandleGetBoard();
 	int mId = 0;
 
   public:
@@ -49,7 +50,10 @@ template <class T> struct OwnedHandle
 	/// Returns a pointer to the handled object otherwise.</returns>
 	T *TryGet()
 	{
-		return HandleDataArrayGet<T>(mId);
+		Board *aBoard = HandleGetBoard();
+		if (aBoard)
+			mBoard = aBoard;
+		return HandleDataArrayGet<T>(mId, mBoard);
 	}
 	T &Get()
 	{

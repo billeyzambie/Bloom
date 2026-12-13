@@ -40,6 +40,9 @@ template <class T> class BLOOM_API Registry : public IRegistry
 
 	void SupplyHolder(RegistryHolder<T> &theHolder, int theNumId)
 	{
+		if (theHolder.TryGet())
+			return;
+
 		auto [aCurrent, anOriginal] = theHolder.Supply();
 
 		const std::string &aResourceIdAsString = aCurrent->mResourceId.AsString();

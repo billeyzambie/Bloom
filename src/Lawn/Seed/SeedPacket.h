@@ -134,4 +134,17 @@ class SeedBank : public GameObject
 	void RefreshAllPackets();
 };
 
+inline void DrawSeedPacket(Graphics *,
+					float,
+					float,
+					OldSeedType,
+					OldSeedType,
+					float,
+					int,
+					bool,
+					bool _ = false)
+{
+
+}
+
 #endif

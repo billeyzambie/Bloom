@@ -148,6 +148,11 @@ bool StoreItemType::ExcludeFromSorting() const
 	return mAttributes.mUnavailable;
 }
 
+ListInsertion<StoreItemType> StoreItemType::GetInsertion() const
+{
+	return mInsertion;
+}
+
 const std::string &StoreItemType::GetStoreMessage(const LawnApp &theLawnApp) const
 {
 	if (mStoreMessage.empty())

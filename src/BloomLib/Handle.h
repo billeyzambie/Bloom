@@ -3,30 +3,35 @@
 #include "Bloom.h"
 #include "../Sexy.TodLib/TodDebug.h"
 
+class Board;
+
 class Plant;
 class Zombie;
 class Projectile;
 class SeedPacket;
 class SeedType;
 
-template <class T> T *HandleDataArrayGet(int theId) = delete;
+BLOOM_API Board *HandleGetBoard();
+
+template <class T> T *HandleDataArrayGet(int theId, Board *theBoard) = delete;
 
 BLOOM_API int HandleDataArrayGetID(Plant &theT);
-template <> BLOOM_API Plant *HandleDataArrayGet<Plant>(int theId);
+template <> BLOOM_API Plant *HandleDataArrayGet<Plant>(int theId, Board *theBoard);
 
 BLOOM_API int HandleDataArrayGetID(Zombie &theT);
-template <> BLOOM_API Zombie *HandleDataArrayGet<Zombie>(int theId);
+template <> BLOOM_API Zombie *HandleDataArrayGet<Zombie>(int theId, Board *theBoard);
 
 BLOOM_API int HandleDataArrayGetID(Projectile &theT);
-template <> BLOOM_API Projectile *HandleDataArrayGet<Projectile>(int theId);
+template <> BLOOM_API Projectile *HandleDataArrayGet<Projectile>(int theId, Board *theBoard);
 
 BLOOM_API int HandleDataArrayGetID(SeedPacket &theT);
-template <> BLOOM_API SeedPacket *HandleDataArrayGet<SeedPacket>(int theId);
 BLOOM_API SeedPacket &HandleDataArrayAlloc(const SeedType &theType);
+template <> BLOOM_API SeedPacket *HandleDataArrayGet<SeedPacket>(int theId, Board *theBoard);
 
 template <class T> struct Handle
 {
   private:
+	Board *mBoard = HandleGetBoard();
 	int mId = 0;
 
   public:
@@ -47,7 +52,10 @@ template <class T> struct Handle
 	/// Returns a pointer to the handled object otherwise.</returns>
 	T *TryGet()
 	{
-		return HandleDataArrayGet<T>(mId);
+		Board *aBoard = HandleGetBoard();
+		if (aBoard)
+			mBoard = aBoard;
+		return HandleDataArrayGet<T>(mId, mBoard);
 	}
 	T &Get()
 	{

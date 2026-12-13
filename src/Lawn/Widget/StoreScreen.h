@@ -57,8 +57,7 @@ class StoreScreen : public Dialog
 	bool mPurchasedFullVersion;
 	bool mTrialLockedWhenStoreOpened;
 	bool mInCutscene;
-	InsertionListGroup<StoreItemGroup, StoreItemType> mStoreItemSpots{Registries::STORE_ITEM_GROUPS,
-																	  Registries::STORE_ITEMS};
+	InsertionListGroup<StoreItemGroup, StoreItemType> mStoreItemSpots;
 
   public:
 	StoreScreen(LawnApp *theApp);

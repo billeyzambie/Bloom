@@ -19,52 +19,43 @@
 //	}
 //};
 
-template <class T> class BLOOM_API InsertionList
+template <class T> struct DirectInsertor
 {
-  public:
-	static constexpr bool gContainsInsertion = requires(const T &theT) { theT.mInsertion; };
+	const T *mT;
 
-	struct DirectInsertor
+	DirectInsertor(const T *theT) : mT(theT)
 	{
-		const T *mT;
+	}
 
-		DirectInsertor(const T *theT) : mT(theT)
-		{
-		}
-
-		ListInsertion<T> GetInsertion() const
-		{
-			return mT->mInsertion;
-		}
-
-		bool ExcludeFromSorting() const
-		{
-			return mT->ExcludeFromSorting();
-		}
-	};
-
-	struct StoredInsertor
+	ListInsertion<T> GetInsertion() const
 	{
-		const T *mT;
-		ListInsertion<T> mInsertion;
+		return mT->GetInsertion();
+	}
 
-		ListInsertion<T> GetInsertion() const
-		{
-			return mInsertion;
-		}
+	bool ExcludeFromSorting() const
+	{
+		return mT->ExcludeFromSorting();
+	}
+};
 
-		bool ExcludeFromSorting() const
-		{
-			return false;
-		}
-	};
+template <class T> struct StoredInsertor
+{
+	const T *mT;
+	ListInsertion<T> mInsertion;
 
-	using Insertor = std::conditional_t<
-		gContainsInsertion,
-		DirectInsertor,
-		StoredInsertor
-	>;
+	ListInsertion<T> GetInsertion() const
+	{
+		return mInsertion;
+	}
 
+	bool ExcludeFromSorting() const
+	{
+		return false;
+	}
+};
+
+template <class T, class Insertor = DirectInsertor<T>> class BLOOM_API InsertionList
+{
   private:
 	std::vector<Insertor> mInsertors;
 	std::vector<const T *> mResult;

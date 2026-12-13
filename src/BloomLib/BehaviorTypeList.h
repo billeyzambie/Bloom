@@ -7,7 +7,7 @@
 template <class T> class BehaviorTypeList
 {
   private:
-	InsertionList<T> mInsertionList;
+	InsertionList<T, StoredInsertor<T>> mInsertionList;
 
   public:
 	BehaviorTypeList() = default;

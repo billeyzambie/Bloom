@@ -54,6 +54,7 @@ class BLOOM_API StoreItemType final : public BloomType
 	int GetCost() const;
 
 	bool ExcludeFromSorting() const;
+	ListInsertion<StoreItemType> GetInsertion() const;
 
 	const std::string &GetStoreMessage(const LawnApp &theLawnApp) const;
 

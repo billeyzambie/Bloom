@@ -1144,7 +1144,7 @@ void SeedChooserScreen::CloseSeedChooser()
 		if (aChosenSeed.mRefreshing)
 		{
 			aSeedPacket.mRefreshCounter = aChosenSeed.mRefreshCounter;
-			aSeedPacket.mRefreshTime = Plant::GetRefreshTime(aSeedPacket.mType, aSeedPacket.mImitaterType);
+			aSeedPacket.mRefreshTime = aSeedPacket.mAttributes.mRefreshTime;
 			aSeedPacket.mRefreshing = true;
 			aSeedPacket.mActive = false;
 		}

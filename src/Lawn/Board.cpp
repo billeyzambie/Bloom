@@ -55,6 +55,7 @@ Board::Board(LawnApp *theApp)
 	mZombies.DataArrayInitialize(MAX_ZOMBIES_SIZE, "zombies");
 	mPlants.DataArrayInitialize(MAX_PLANTS_SIZE, "plants");
 	mProjectiles.DataArrayInitialize(MAX_PROJECTILE_SIZE, "projectiles");
+	mSeedPackets.DataArrayInitialize(MAX_PROJECTILE_SIZE, "seed_packets");
 	mCoins.DataArrayInitialize(MAX_COIN_SIZE, "coins");
 	mLawnMowers.DataArrayInitialize(MAX_LAWN_MOWER_SIZE, "lawnmowers");
 	mGridItems.DataArrayInitialize(MAX_GRID_ITEM_SIZE, "griditems");
@@ -2018,18 +2019,19 @@ bool Board::IsPlantInCursor()
 
 OldSeedType Board::GetSeedTypeInCursor()
 {
-	//TODO: remove this assert if it never hits
-	TOD_ASSERT(mCursorObject->mCursorType == CursorType::CURSOR_TYPE_WHEEELBARROW);
-	PottedPlant *aPottedPlant = mApp->mZenGarden->GetPottedPlantInWheelbarrow();
-	TOD_ASSERT(aPottedPlant);	
-	TOD_ASSERT(aPottedPlant->mPlantType);
-	return *aPottedPlant->mPlantType;
+	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_WHEEELBARROW)
+	{
+		PottedPlant *aPottedPlant = mApp->mZenGarden->GetPottedPlantInWheelbarrow();
+		TOD_ASSERT(aPottedPlant);
+		TOD_ASSERT(aPottedPlant->mPlantType);
+		return *aPottedPlant->mPlantType;
+	}
 
-	//if (!IsPlantInCursor())
-	//{
-	//	return OldSeedType::SEED_NONE;
-	//}
-	//return mCursorObject->mType == OldSeedType::SEED_IMITATER ? mCursorObject->mImitaterType : mCursorObject->mType;
+	if (!IsPlantInCursor())
+	{
+		return OldSeedType::SEED_NONE;
+	}
+	return mCursorObject->mType == OldSeedType::SEED_IMITATER ? mCursorObject->mImitaterType : mCursorObject->mType;
 }
 
 void Board::RefreshSeedPacketFromCursor()

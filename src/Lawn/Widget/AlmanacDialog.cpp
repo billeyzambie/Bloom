@@ -412,14 +412,16 @@ void AlmanacDialog::DrawPlants(Graphics *g)
 	if (mSelectedSeed != OldSeedType::SEED_IMITATER)
 	{
 		SexyString aCostStr = TodReplaceString(
-			StrFormat("{KEYWORD}{COST}:{STAT} %d", aPlantType.mSunCost),"{COST}", "[COST]");
+			//aPlantType.mSunCost
+			StrFormat("{KEYWORD}{COST}:{STAT} %d", 0),"{COST}", "[COST]");
 		TodDrawStringWrapped(
 			g, aCostStr, Rect(485, 520, 134, 50), Sexy::FONT_BRIANNETOD12, Color::White, DS_ALIGN_LEFT);
 
+		// aPlantType.mRefreshTime
 		SexyString aRechargeStr = TodReplaceString("{KEYWORD}{WAIT_TIME}:{STAT} {WAIT_TIME_LENGTH}",
 												   "{WAIT_TIME_LENGTH}",
-												   aPlantType.mRefreshTime == 750	? "[WAIT_TIME_SHORT]"
-												   : aPlantType.mRefreshTime == 3000 ? "[WAIT_TIME_LONG]"
+												   0 == 750	? "[WAIT_TIME_SHORT]"
+												   : 0 == 3000 ? "[WAIT_TIME_LONG]"
 																					: "[WAIT_TIME_VERY_LONG]");
 		aRechargeStr = TodReplaceString(aRechargeStr, "{WAIT_TIME}", "[WAIT_TIME]");
 		TodDrawStringWrapped(

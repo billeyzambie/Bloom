@@ -17,7 +17,7 @@ SeedType::SeedType(
 SeedType::operator OldSeedType() const
 {
 	int aNumId = GetNumericalId();
-	TOD_ASSERT(aNumId < OldSeedType::NUM_SEED_TYPES, "Unhandled modded SeedType");
+	TOD_ASSERT(aNumId <= OldSeedType::SEED_ZOMBIE_IMP, "Unhandled modded SeedType");
 	return (OldSeedType)aNumId;
 }
 

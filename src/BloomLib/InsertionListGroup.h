@@ -31,25 +31,21 @@
 //	}
 //};
 
-template <class GroupT, class T> class BLOOM_API InsertionListGroup
+template <class GroupT, class T> class InsertionListGroup
 {
   private:
-	const Registry<GroupT> &mGroupRegistry;
-	const Registry<T> &mTRegistry;
-
 	InsertionList<GroupT> mGroups;
 	std::vector<const T *> mResult;
 	std::vector<int> mFirstPageByGroup;
 
   public:
-	InsertionListGroup(const Registry<GroupT> &theGroupRegistry, const Registry<T> &theTRegistry)
-		: mGroupRegistry(theGroupRegistry), mTRegistry(theTRegistry)
+	InsertionListGroup()
 	{
-		for (const GroupT *aGroup : theGroupRegistry)
+		for (const GroupT *aGroup : *Registry<GroupT>::gInstance)
 		{
 			mGroups.Add(aGroup);
 		}
-		mFirstPageByGroup.resize(theGroupRegistry.GetNumOfTypes() + 1);
+		mFirstPageByGroup.resize(Registry<GroupT>::gInstance->GetNumOfTypes() + 1);
 	}
 	int PageCount() const
 	{
@@ -61,7 +57,7 @@ template <class GroupT, class T> class BLOOM_API InsertionListGroup
 	}
 	int GetFirstPageOfNullGroup() const
 	{
-		return mFirstPageByGroup[mGroupRegistry.GetNumOfTypes()];
+		return mFirstPageByGroup[Registry<GroupT>::gInstance->GetNumOfTypes()];
 	}
 	int GetFirstPageOf(const GroupT *theGroup) const
 	{
@@ -77,17 +73,17 @@ template <class GroupT, class T> class BLOOM_API InsertionListGroup
 	void Refresh()
 	{
 		mResult.clear();
-		mResult.reserve(mTRegistry.GetNumOfTypes());
+		mResult.reserve(Registry<T>::gInstance->GetNumOfTypes());
 
 		mGroups.Refresh();
 
 		std::vector<InsertionList<T>> aTsByGroup;
 
-		int aNumOfGroupsInRegistry = mGroupRegistry.GetNumOfTypes();
+		int aNumOfGroupsInRegistry = Registry<GroupT>::gInstance->GetNumOfTypes();
 
 		aTsByGroup.resize(aNumOfGroupsInRegistry + 1);
 
-		for (const T *aT : mTRegistry)
+		for (const T *aT : *Registry<T>::gInstance)
 		{
 			const GroupT *aGroup = aT->mGroup;
 			if (aGroup)
