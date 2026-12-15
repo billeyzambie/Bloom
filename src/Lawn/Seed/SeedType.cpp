@@ -16,9 +16,9 @@ SeedType::SeedType(
 
 SeedType::operator OldSeedType() const
 {
-	int aNumId = GetNumericalId();
-	TOD_ASSERT(aNumId <= OldSeedType::SEED_ZOMBIE_IMP, "Unhandled modded SeedType");
-	return (OldSeedType)aNumId;
+	//TOD_ASSERT(GetNumericalId() <= OldSeedType::SEED_ZOMBIE_IMP, "Unhandled modded SeedType");
+	TOD_ASSERT(mAttributes.mOldSeedType != OldSeedType::SEED_NONE);
+	return mAttributes.mOldSeedType;
 }
 
 void SeedType::CopyFrom(const SeedType &theOther)
@@ -45,5 +45,15 @@ SeedPacket *SeedType::MoveInstance(void *theDestinationBuffer, void *theSourceBu
 
 const SeedType &SeedType::FromOldSeedType(int theOldSeedType)
 {
-	return Registries::SEEDS.GetByNumericalId(theOldSeedType);
+	static std::vector<const SeedType *> aSeedTypes;
+	if (aSeedTypes.empty())
+	{
+		aSeedTypes.resize(OldSeedType::SEED_ZOMBIE_IMP + 1);
+		for (const SeedType *aSeedType : Registries::SEEDS)
+		{
+			if (aSeedType->mResourceId.NamespaceView() == "PVZ")
+				aSeedTypes[aSeedType->mOldSeedType] = aSeedType;
+		}
+	}
+	return *aSeedTypes[theOldSeedType];
 }

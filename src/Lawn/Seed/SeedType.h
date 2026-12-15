@@ -21,6 +21,7 @@ struct SeedAttributes
 {
 	int mSunCost = 100;
 	int mRefreshTime = SEED_RECHARGE_FAST;
+	OldSeedType mOldSeedType = OldSeedType::SEED_NONE;
 };
 
 class BLOOM_API SeedType final : public BloomType

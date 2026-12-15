@@ -16,7 +16,8 @@ const auto &PEASHOOTER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::PEASHOOTER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 100,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_PEASHOOTER
 		});
 	}
 );
@@ -31,7 +32,8 @@ const auto &SUNFLOWER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SUNFLOWER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 50,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_SUNFLOWER
 		});
 	}
 );
@@ -45,7 +47,8 @@ const auto &CHERRY_BOMB = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::CHERRY_BOMB;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 150,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_CHERRYBOMB
 		});
 	}
 );
@@ -59,7 +62,8 @@ const auto &WALL_NUT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::WALL_NUT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 50,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_WALLNUT
 		});
 	}
 );
@@ -73,7 +77,8 @@ const auto &POTATO_MINE = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::POTATO_MINE;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 25,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_POTATOMINE
 		});
 	}
 );
@@ -88,7 +93,8 @@ const auto &SNOW_PEA = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SNOW_PEA;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 175,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_SNOWPEA
 		});
 	}
 );
@@ -102,7 +108,8 @@ const auto &CHOMPER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::CHOMPER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 150,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_CHOMPER
 		});
 	}
 );
@@ -117,7 +124,8 @@ const auto &REPEATER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::REPEATER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 200,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_REPEATER
 		});
 	}
 );
@@ -132,7 +140,8 @@ const auto &PUFF_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::PUFF_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 0,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_PUFFSHROOM
 		});
 	}
 );
@@ -147,7 +156,8 @@ const auto &SUN_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SUN_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 25,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_SUNSHROOM
 		});
 	}
 );
@@ -162,7 +172,8 @@ const auto &FUME_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::FUME_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 75,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_FUMESHROOM
 		});
 	}
 );
@@ -176,7 +187,8 @@ const auto &GRAVE_BUSTER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::FUME_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 75,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_GRAVEBUSTER
 		});
 	}
 );
@@ -190,7 +202,8 @@ const auto &HYPNO_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::HYPNO_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 75,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_HYPNOSHROOM
 		});
 	}
 );
@@ -205,7 +218,8 @@ const auto &SCAREDY_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SCAREDY_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 25,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_SCAREDYSHROOM
 		});
 	}
 );
@@ -219,7 +233,8 @@ const auto &ICE_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::ICE_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 75,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_ICESHROOM
 		});
 	}
 );
@@ -233,7 +248,8 @@ const auto &DOOM_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::DOOM_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_DOOMSHROOM
 		});
 	}
 );
@@ -247,7 +263,8 @@ const auto &LILY_PAD = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::LILY_PAD;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 25,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_LILYPAD
 		});
 	}
 );
@@ -261,7 +278,8 @@ const auto &SQUASH = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SQUASH;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 50,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_SQUASH
 		});
 	}
 );
@@ -276,7 +294,8 @@ const auto &THREEPEATER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::THREEPEATER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_THREEPEATER
 		});
 	}
 );
@@ -290,7 +309,8 @@ const auto &TANGLE_KELP = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::TANGLE_KELP;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 25,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_TANGLEKELP
 		});
 	}
 );
@@ -304,7 +324,8 @@ const auto &JALAPENO = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::JALAPENO;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_JALAPENO
 		});
 	}
 );
@@ -318,7 +339,8 @@ const auto &SPIKEWEED = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SPIKEWEED;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 100,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_SPIKEWEED
 		});
 	}
 );
@@ -332,7 +354,8 @@ const auto &TORCHWOOD = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::TORCHWOOD;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 175,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_TORCHWOOD
 		});
 	}
 );
@@ -346,7 +369,8 @@ const auto &TALL_NUT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::TALL_NUT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_TALLNUT
 		});
 	}
 );
@@ -361,7 +385,8 @@ const auto &SEA_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SEA_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 0,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_SEASHROOM
 		});
 	}
 );
@@ -376,7 +401,8 @@ const auto &PLANTERN = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::PLANTERN;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 25,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_PLANTERN
 		});
 	}
 );
@@ -391,7 +417,8 @@ const auto &CACTUS = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::CACTUS;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_CACTUS
 		});
 	}
 );
@@ -405,7 +432,8 @@ const auto &BLOVER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::BLOVER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 100,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_BLOVER
 		});
 	}
 );
@@ -420,7 +448,8 @@ const auto &SPLIT_PEA = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SPLIT_PEA;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_SPLITPEA
 		});
 	}
 );
@@ -435,7 +464,8 @@ const auto &STARFRUIT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::STARFRUIT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_STARFRUIT
 		});
 	}
 );
@@ -449,7 +479,8 @@ const auto &PUMPKIN = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::PUMPKIN;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_PUMPKINSHELL
 		});
 	}
 );
@@ -463,7 +494,8 @@ const auto &MAGNET_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::MAGNET_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 100,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_MAGNETSHROOM
 		});
 	}
 );
@@ -478,7 +510,8 @@ const auto &CABBAGE_PULT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::CABBAGE_PULT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 100,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_CABBAGEPULT
 		});
 	}
 );
@@ -492,7 +525,8 @@ const auto &FLOWER_POT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::FLOWER_POT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 25,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_FLOWERPOT
 		});
 	}
 );
@@ -507,7 +541,8 @@ const auto &KERNEL_PULT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::KERNEL_PULT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 100,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_KERNELPULT
 		});
 	}
 );
@@ -522,7 +557,8 @@ const auto &COFFEE_BEAN = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::COFFEE_BEAN;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 75,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_INSTANT_COFFEE
 		});
 	}
 );
@@ -536,7 +572,8 @@ const auto &GARLIC = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::GARLIC;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 50,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_GARLIC
 		});
 	}
 );
@@ -550,7 +587,8 @@ const auto &UMBRELLA_LEAF = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::UMBRELLA_LEAF;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 100,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_UMBRELLA
 		});
 	}
 );
@@ -565,7 +603,8 @@ const auto &MARIGOLD = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::MARIGOLD;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 50,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_MARIGOLD
 		});
 	}
 );
@@ -580,7 +619,8 @@ const auto &MELON_PULT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::MELON_PULT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 300,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_MELONPULT
 		});
 	}
 );
@@ -595,7 +635,8 @@ const auto &GATLING_PEA = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::GATLING_PEA;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 250,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_GATLINGPEA
 		});
 	}
 );
@@ -610,7 +651,8 @@ const auto &TWIN_SUNFLOWER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::TWIN_SUNFLOWER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 150,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_TWINSUNFLOWER
 		});
 	}
 );
@@ -625,7 +667,8 @@ const auto &GLOOM_SHROOM = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::TWIN_SUNFLOWER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 150,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_GLOOMSHROOM
 		});
 	}
 );
@@ -640,7 +683,8 @@ const auto &CATTAIL = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::TWIN_SUNFLOWER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 225,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_CATTAIL
 		});
 	}
 );
@@ -655,7 +699,8 @@ const auto &WINTER_MELON =  RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::WINTER_MELON;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 200,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_WINTERMELON
 		});
 	}
 );
@@ -669,7 +714,8 @@ const auto &GOLD_MAGNET = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::GOLD_MAGNET;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 50,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_GOLD_MAGNET
 		});
 	}
 );
@@ -683,7 +729,8 @@ const auto &SPIKEROCK = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::SPIKEROCK;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 125,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_SPIKEROCK
 		});
 	}
 );
@@ -698,7 +745,8 @@ const auto &COB_CANNON = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::COB_CANNON;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 500,
-			.mRefreshTime = SEED_RECHARGE_VERY_SLOW
+			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
+			.mOldSeedType = OldSeedType::SEED_COBCANNON
 		});
 	}
 );
@@ -712,7 +760,8 @@ const auto &IMITATER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::IMITATER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 0,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_IMITATER
 		});
 	}
 );
@@ -726,7 +775,8 @@ const auto &EXPLODE_O_NUT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::WALL_NUT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 50,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_EXPLODE_O_NUT
 		});
 	}
 );
@@ -740,7 +790,8 @@ const auto &GIANT_WALL_NUT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::WALL_NUT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 0,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_GIANT_WALLNUT
 		});
 	}
 );
@@ -754,7 +805,8 @@ const auto &SPROUT = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::ZEN_GARDEN_SPROUT;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 0,
-			.mRefreshTime = SEED_RECHARGE_SLOW
+			.mRefreshTime = SEED_RECHARGE_SLOW,
+			.mOldSeedType = OldSeedType::SEED_SPROUT
 		});
 	}
 );
@@ -769,7 +821,9 @@ const auto &LEFTPEATER = RegisterTypeOf<Plant>(
 		theType.mBaseReanim = ReanimationTypes::REPEATER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 200,
-			.mRefreshTime = SEED_RECHARGE_FAST
+			.mRefreshTime = SEED_RECHARGE_FAST,
+			.mOldSeedType = OldSeedType::SEED_LEFTPEATER
+		
 		});
 	}
 );
@@ -784,6 +838,7 @@ const auto &CUSTOM_TEST = RegisterTypeOf<Plant>(
 		theType.MakeSimpleSeedType({
 			.mSunCost = 150,
 			.mRefreshTime = SEED_RECHARGE_FAST
+		
 		});
 	}
 );
