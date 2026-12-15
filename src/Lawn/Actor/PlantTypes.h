@@ -1,7 +1,7 @@
 #pragma once
 
 #include "PlantType.h"
-#include "../BloomLib/RegistryTypeHolder.h"
+#include "../../BloomLib/RegistryTypeHolder.h"
 
 namespace PlantTypes
 {
