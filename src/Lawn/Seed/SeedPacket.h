@@ -37,6 +37,10 @@ class BLOOM_API SeedPacket final : public GameObject
 
   public:
 	SeedPacket(const SeedType &theType);
+	SeedPacket(const SeedPacket &theCopied) = default;
+	SeedPacket &operator=(const SeedPacket &theCopied);
+	SeedPacket(SeedPacket &&theMoved) noexcept = default;
+	SeedPacket &operator=(SeedPacket &&theMoved) noexcept;
 
 	void Sync(BoundedSync &theSync);
 	/// @brief Update the SeedPacket
@@ -64,6 +68,7 @@ class BLOOM_API SeedPacket final : public GameObject
 	void SetActivate(bool theActivate);
 	/// @brief Pick the next Packet for the SlotMachine
 	void PickNextSlotMachineSeed();
+	bool IsUnlocked();
 	/// @brief Handle the Packet once it was Planted
 	void WasPlanted();
 	/// @brief Start the SlotMachine state

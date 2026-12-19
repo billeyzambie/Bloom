@@ -36,6 +36,23 @@ SeedPacket::SeedPacket(const SeedType &theType)
 	mTimesUsed = 0;
 }
 
+SeedPacket &SeedPacket::operator=(const SeedPacket &theCopied)
+{
+	this->~SeedPacket();
+	new (this) SeedPacket(theCopied);
+	return *this;
+}
+
+SeedPacket &SeedPacket::operator=(SeedPacket &&theMoved) noexcept
+{
+	if (this == &theMoved)
+		return *this;
+
+	this->~SeedPacket();
+	new (this) SeedPacket(std::move(theMoved));
+	return *this;
+}
+
 void SeedPacket::Sync(BoundedSync &theSync)
 {
 	theSync.SyncBytes(&mX, sizeof(GameObject) - offsetof(GameObject, mX));
@@ -46,6 +63,11 @@ void SeedPacket::Sync(BoundedSync &theSync)
 void SeedPacket::Die()
 {
 	mDead = true;
+}
+
+bool SeedPacket::IsUnlocked()
+{
+	return true;
 }
 
 void SeedPacket::PickNextSlotMachineSeed()

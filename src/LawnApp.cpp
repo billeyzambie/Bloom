@@ -39,6 +39,7 @@
 #include "Lawn/Widget/ContinueDialog.h"
 #include "Lawn/System/ReanimationLawn.h"
 #include "Lawn/System/Achievements.h"
+#include "Lawn/System/SeedPacketCollection.h"
 #include "Lawn/Widget/ChallengeScreen.h"
 #include "Lawn/Widget/NewOptionsDialog.h"
 #include "Lawn/Widget/SeedChooserScreen.h"
@@ -125,6 +126,8 @@ LawnApp::LawnApp()
 	mGameScene = GameScenes::SCENE_LOADING;
 	mPoolEffect = nullptr;
 	mZenGarden = nullptr;
+	mAchievements = nullptr;
+	mSeedChooserScreen = nullptr;
 	mEffectSystem = nullptr;
 	mReanimatorCache = nullptr;
 	mCloseRequest = false;
@@ -216,6 +219,7 @@ LawnApp::~LawnApp()
 	delete mSoundSystem;
 	delete mMusic;
 	delete mAchievements;
+	delete mSeedPacketCollection;
 
 	if (mKonamiCheck)
 	{
@@ -1315,6 +1319,8 @@ void LawnApp::Init()
 	aTimer.Start();
 
 	mMusic = new Music();
+	mSeedPacketCollection = new SeedPacketCollection(this);
+	mSeedPacketCollection->Reset();
 	mAchievements = new Achievements(this);
 	mSoundSystem = new TodFoley();
 	mEffectSystem = new EffectSystem();

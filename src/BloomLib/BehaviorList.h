@@ -31,6 +31,10 @@ template <class T> class BehaviorList
 			mBehaviors[i].Initialize(*aType);
 		}
 	}
+	std::span<PolymorphicWrapper<T>> Get()
+	{
+		return mBehaviors;
+	}
 	T *Get(const T::Type &theType)
 	{
 		for (auto &aBehavior : mBehaviors)

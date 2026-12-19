@@ -35,6 +35,7 @@ class ChallengeScreen;
 class StoreScreen;
 class AlmanacDialog;
 class TypingCheck;
+class SeedPacketCollection;
 #if LAWN_DEBUG_TOOLS
 class DebuggerWindow;
 #endif
@@ -110,6 +111,7 @@ class BLOOM_API LawnApp : public SexyApp
 	bool mCloseRequest;
 	int mAppCounter;
 	Music *mMusic;
+	SeedPacketCollection *mSeedPacketCollection;
 	ReanimationID mCrazyDaveReanimID;
 	CrazyDaveState mCrazyDaveState;
 	int mCrazyDaveBlinkCounter;

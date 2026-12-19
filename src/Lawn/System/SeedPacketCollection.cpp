@@ -1,33 +1,89 @@
 #include "SeedPacketCollection.h"
 #include "../Registries.h"
+#include "../System/PlayerInfo.h"
+#include "../StoreItem/Behaviors/SeedPacketStoreItemBehavior.h"
+#include "../Actor/Plant.h"
+#include "../Actor/PlantTypes.h"
+#include "../../LawnApp.h"
 
-SeedPacketCollection::SeedPacketCollection()
+SeedPacketCollection::SeedPacketCollection(LawnApp *theLawnApp) 
+	: mLawnApp(theLawnApp)
 {
-	Registry<PlantType> &aPlantRegistry = Registries::PLANTS;
+}
 
-	///mPossibleSeeds.reserve(aPlantRegistry.GetNumOfTypes());
+void SeedPacketCollection::Reset()
+{
+	mGroups.clear();
+	mResult.clear();
 
-	for (const PlantType *aPlantType : aPlantRegistry)
+	mGroups.resize(3);
+
+	//eventually seed packet groups will have behaviors and registries
+	SeedPacketGroup &anAdventureGroup = mGroups[0];
+	SeedPacketGroup &aStoreNonUpgradeGroup = mGroups[1];
+	SeedPacketGroup &aStoreUpgradeGroup = mGroups[2];
+
+	for (int i = 0; i < NUM_LEVELS; i++)
 	{
-		const SeedType *aSeedType = aPlantType->mBaseSeedType;
-		//if (aSeedType)
-		//	mPossibleSeeds.emplace_back(*aSeedType);
+		OldSeedType anOldSeedType = mLawnApp->GetAwardSeedForLevel(i);
+		if (anOldSeedType == OldSeedType::SEED_NONE)
+			continue;
+		anAdventureGroup.mSeedPackets.Add(SeedType::FromOldSeedType(anOldSeedType));
 	}
+
+	for (StoreItem &aStoreItem : mLawnApp->mPlayerInfo->mStoreItemData)
+	{
+		for (StoreItemBehavior &aBehavior : aStoreItem.mBehaviors.Get())
+		{
+			//dynamic cast will be replaced by class tags eventually
+			auto *aPacketBehavior = dynamic_cast<SeedPacketStoreItemBehavior *>(&aBehavior);
+			if (aPacketBehavior)
+			{
+				OldSeedType anOldSeedType 
+					= static_cast<const SeedPacketStoreItemBehaviorType &>(
+						aPacketBehavior->mType
+					).mSeedType;
+
+				if (Plant::IsUpgrade(PlantTypes::FromOldSeedType(anOldSeedType)))
+					aStoreUpgradeGroup.mSeedPackets.Add(SeedType::FromOldSeedType(anOldSeedType));
+				else	
+					aStoreNonUpgradeGroup.mSeedPackets.Add(SeedType::FromOldSeedType(anOldSeedType));
+
+				break;
+			}
+		}
+	}
+
+	Refresh();
 }
 
 int SeedPacketCollection::RowCount() const
 {
-	return 0;
-	//return mResult.size() / 8;
+	return mResult.size() / 8;
 }
 
 void SeedPacketCollection::Refresh()
 {
-	
+	mResult.clear();
+
+	for (SeedPacketGroup &aGroup : mGroups)
+	{
+		aGroup.mSeedPackets.Refresh();
+
+		for (SeedPacket *aPacket : aGroup.mSeedPackets)
+		{
+			mResult.push_back(aPacket);
+		}
+
+		int aRemainder = 8 - aGroup.mSeedPackets.GetResultSize() % 8;
+		if (aRemainder) for (int i = 0; i < aRemainder; i++)
+		{
+			mResult.push_back(nullptr);
+		}
+	}
 }
 
-const SeedPacket *SeedPacketCollection::operator[](size_t theIndex)
+SeedPacket *SeedPacketCollection::operator[](size_t theIndex)
 {
-	return 0;
-	//return mResult[theIndex];
+	return mResult[theIndex];
 }
