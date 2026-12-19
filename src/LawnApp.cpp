@@ -2368,6 +2368,10 @@ OldSeedType LawnApp::GetAwardSeedForLevel(int theLevel)
 {
 	int aArea = (theLevel - 1) / LEVELS_PER_AREA + 1;
 	int aSub = (theLevel - 1) % LEVELS_PER_AREA + 1;
+
+	if (aSub == 5 || aSub == 10 || theLevel >= 49)
+		return OldSeedType::SEED_NONE;
+
 	int aSeedsHasGot = (aArea - 1) * 8 + aSub;
 	if (aSub >= 10)
 	{

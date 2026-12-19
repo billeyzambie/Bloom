@@ -89,11 +89,11 @@ template <class T> class BLOOM_API InsertionContainerList
 	}
 	T *const *begin()
 	{
-		return &mResult[0];
+		return mResult.size() ? &mResult[0] : nullptr;
 	}
 	T *const *end()
 	{
-		return &mResult[mResult.size() - 1] + 1;
+		return mResult.size() ? &mResult[mResult.size() - 1] + 1 : nullptr;
 	}
 	void Refresh()
 	{

@@ -18,6 +18,7 @@ SeedPacket::SeedPacket(const SeedType &theType)
 	: GameObject(GameObjectType::OBJECT_TYPE_SEEDPACKET),
 	mType(theType)
 {
+	mApp = gLawnApp;
 	mAttributes = mType.mAttributes;
 	mDead = false;
 	mSlotMachiningPosition = 0.0f;
@@ -67,7 +68,7 @@ void SeedPacket::Die()
 
 bool SeedPacket::IsUnlocked()
 {
-	return true;
+	return mApp->SeedTypeAvailable(mType);
 }
 
 void SeedPacket::PickNextSlotMachineSeed()
@@ -689,7 +690,7 @@ void SeedPacket::Draw(Graphics *g)
 		}
 
 		bool aDrawCost = true;
-		if (mBoard->HasConveyorBeltSeedBank() || mApp->IsSlotMachineLevel())
+		if (mBoard && mBoard->HasConveyorBeltSeedBank() || mApp->IsSlotMachineLevel())
 		{
 			aDrawCost = false;
 		}
@@ -701,27 +702,27 @@ void SeedPacket::Draw(Graphics *g)
 		{
 			aGrayness = 64;
 		}
-		else if (mApp->mGameScene != GameScenes::SCENE_PLAYING)
+		else if (mBoard && mApp->mGameScene != GameScenes::SCENE_PLAYING)
 		{
 			aGrayness = mBoard->mSeedBank->mCutSceneDarken;
 			aPercentDark = 0.0f;
 		}
-		else if (mBoard->mTutorialState == TutorialState::TUTORIAL_LEVEL_1_PICK_UP_PEASHOOTER &&
+		else if (mBoard && mBoard->mTutorialState == TutorialState::TUTORIAL_LEVEL_1_PICK_UP_PEASHOOTER &&
 				 mBoard->mTutorialTimer == -1 && mType == OldSeedType::SEED_PEASHOOTER)
 		{
 			aGrayness = GetFlashingColor(mBoard->mMainCounter, 75).mRed;
 		}
-		else if (mBoard->mTutorialState == TutorialState::TUTORIAL_LEVEL_2_PICK_UP_SUNFLOWER &&
+		else if (mBoard && mBoard->mTutorialState == TutorialState::TUTORIAL_LEVEL_2_PICK_UP_SUNFLOWER &&
 				 mType == OldSeedType::SEED_SUNFLOWER)
 		{
 			aGrayness = GetFlashingColor(mBoard->mMainCounter, 75).mRed;
 		}
-		else if (mBoard->mTutorialState == TutorialState::TUTORIAL_MORESUN_PICK_UP_SUNFLOWER &&
+		else if (mBoard && mBoard->mTutorialState == TutorialState::TUTORIAL_MORESUN_PICK_UP_SUNFLOWER &&
 				 mType == OldSeedType::SEED_SUNFLOWER)
 		{
 			aGrayness = GetFlashingColor(mBoard->mMainCounter, 75).mRed;
 		}
-		else if (mBoard->mTutorialState == TutorialState::TUTORIAL_WHACK_A_ZOMBIE_PICK_SEED)
+		else if (mBoard && mBoard->mTutorialState == TutorialState::TUTORIAL_WHACK_A_ZOMBIE_PICK_SEED)
 		{
 			aGrayness = GetFlashingColor(mBoard->mMainCounter, 75).mRed;
 		}
@@ -729,8 +730,8 @@ void SeedPacket::Draw(Graphics *g)
 		{
 			aPercentDark = 0.0f;
 		}
-		else if ((!mBoard->CanTakeSunMoney(aCost) && aDrawCost) || aPercentDark > 1.0f ||
-				 !mBoard->PlantingRequirementsMet(aUseSeedType))
+		else if (mBoard && ((!mBoard->CanTakeSunMoney(aCost) && aDrawCost) || aPercentDark > 1.0f ||
+				 !mBoard->PlantingRequirementsMet(aUseSeedType)))
 		{
 			aGrayness = 128;
 		}

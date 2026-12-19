@@ -184,7 +184,7 @@ const auto &GRAVE_BUSTER = RegisterTypeOf<Plant>(
 	},
 	[](PlantType &theType)
 	{
-		theType.mBaseReanim = ReanimationTypes::FUME_SHROOM;
+		theType.mBaseReanim = ReanimationTypes::GRAVE_BUSTER;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 75,
 			.mRefreshTime = SEED_RECHARGE_FAST,
@@ -664,7 +664,7 @@ const auto &GLOOM_SHROOM = RegisterTypeOf<Plant>(
 	},
 	[](PlantType &theType)
 	{
-		theType.mBaseReanim = ReanimationTypes::TWIN_SUNFLOWER;
+		theType.mBaseReanim = ReanimationTypes::GLOOM_SHROOM;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 150,
 			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,
@@ -680,7 +680,7 @@ const auto &CATTAIL = RegisterTypeOf<Plant>(
 	},
 	[](PlantType &theType)
 	{
-		theType.mBaseReanim = ReanimationTypes::TWIN_SUNFLOWER;
+		theType.mBaseReanim = ReanimationTypes::CATTAIL;
 		theType.MakeSimpleSeedType({
 			.mSunCost = 225,
 			.mRefreshTime = SEED_RECHARGE_VERY_SLOW,

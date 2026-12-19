@@ -12,6 +12,7 @@
 #include "../System/PlayerInfo.h"
 #include "../System/PoolEffect.h"
 #include "../System/ReanimationLawn.h"
+#include "../System/SeedPacketCollection.h"
 #include "../../Sexy.TodLib/TodStringFile.h"
 #include "../../SexyAppFramework/WidgetManager.h"
 #include "../../SexyAppFramework/Font.h"
@@ -87,6 +88,8 @@ AlmanacDialog::AlmanacDialog(LawnApp *theApp)
 	SetPage(ALMANAC_PAGE_INDEX);
 	if (!mApp->mBoard || !mApp->mBoard->mPaused)
 		mApp->mMusic->MakeSureMusicIsPlaying(MUSIC_TUNE_CHOOSE_YOUR_SEEDS);
+
+	mApp->mSeedPacketCollection->Refresh();
 }
 
 AlmanacDialog::~AlmanacDialog()
@@ -315,25 +318,30 @@ void AlmanacDialog::DrawPlants(Graphics *g)
 				  DrawStringJustification::DS_ALIGN_CENTER);
 
 	OldSeedType aSeedMouseOn = SeedHitTest(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY);
-	for (OldSeedType aSeedType = OldSeedType::SEED_PEASHOOTER; aSeedType < NUM_ALMANAC_SEEDS;
-		 aSeedType = (OldSeedType)(aSeedType + 1))
+	
+	std::span<SeedPacket *const> aPackets = mApp->mSeedPacketCollection->GetResult();
+
+	for (size_t i = 0; i < aPackets.size(); i++)
 	{
-		int aPosX, aPosY;
-		GetSeedPosition(aSeedType, aPosX, aPosY);
-		if (mApp->SeedTypeAvailable(aSeedType))
+		SeedPacket *aPacket = aPackets[i];
+		if (!aPacket)
+			continue;
+		
+		if (aPacket->mAttributes.mOldSeedType == OldSeedType::SEED_IMITATER)
 		{
-			if (aSeedType == OldSeedType::SEED_IMITATER)
-			{
-				if (aSeedType == aSeedMouseOn)
-					g->DrawImage(Sexy::IMAGE_ALMANAC_IMITATER, aPosX, aPosY);
-				g->DrawImage(Sexy::IMAGE_ALMANAC_IMITATER, aPosX, aPosY);
-			}
-			else
-			{
-				DrawSeedPacket(g, aPosX, aPosY, aSeedType, OldSeedType::SEED_NONE, 0, 255, true, false);
-				if (aSeedType == aSeedMouseOn)
-					g->DrawImage(Sexy::IMAGE_SEEDPACKETFLASH, aPosX, aPosY);
-			}
+			if (aPacket->mAttributes.mOldSeedType == aSeedMouseOn)
+				g->DrawImage(Sexy::IMAGE_ALMANAC_IMITATER, 20, 23);
+			g->DrawImage(Sexy::IMAGE_ALMANAC_IMITATER, 20, 23);
+		}
+		else
+		{
+			g->Translate(26, 92);
+			aPacket->BeginDraw(g);
+			aPacket->Draw(g);
+			aPacket->EndDraw(g);
+			if (aPacket->mAttributes.mOldSeedType == aSeedMouseOn)
+				g->DrawImage(Sexy::IMAGE_SEEDPACKETFLASH, aPacket->mX, aPacket->mY);
+			g->Translate(-26, -92);
 		}
 	}
 
@@ -692,34 +700,36 @@ void AlmanacDialog::Draw(Graphics *g)
 	g->Translate(-mDescriptionScrollbar->mX, -mDescriptionScrollbar->mY);
 }
 
-void AlmanacDialog::GetSeedPosition(OldSeedType theSeedType, int &x, int &y)
-{
-	if (theSeedType == OldSeedType::SEED_IMITATER)
-		x = 20, y = 23;
-	else
-	{
-		x = theSeedType % 8 * 52 + 26;
-		y = theSeedType / 8 * 78 + 92;
-	}
-}
-
 OldSeedType AlmanacDialog::SeedHitTest(int x, int y)
 {
 	if (mMouseVisible && mOpenPage == AlmanacPage::ALMANAC_PAGE_PLANTS)
 	{
-		for (OldSeedType aSeedType = OldSeedType::SEED_PEASHOOTER; aSeedType < NUM_ALMANAC_SEEDS;
-			 aSeedType = (OldSeedType)(aSeedType + 1))
+		std::span<SeedPacket *const> aPackets = mApp->mSeedPacketCollection->GetResult();
+
+		for (size_t i = 0; i < aPackets.size(); i++)
 		{
-			if (mApp->SeedTypeAvailable(aSeedType))
+			SeedPacket *aPacket = aPackets[i];
+			if (!aPacket)
+				return SEED_NONE;
+
+			int aSeedX = 26;
+			int aSeedY = 92;
+			
+			if (aPacket->mAttributes.mOldSeedType == OldSeedType::SEED_IMITATER)
 			{
-				int aSeedX, aSeedY;
-				GetSeedPosition(aSeedType, aSeedX, aSeedY);
-				Rect aSeedRect = aSeedType == OldSeedType::SEED_IMITATER
-									 ? Rect(aSeedX, aSeedY, 34, 46)
-									 : Rect(aSeedX, aSeedY, SEED_PACKET_WIDTH, SEED_PACKET_HEIGHT);
-				if (aSeedRect.Contains(x, y))
-					return aSeedType;
+				aSeedX = 20;
+				aSeedY = 23;
 			}
+			else
+			{
+				aSeedX += aPacket->mX;
+				aSeedY += aPacket->mY;
+			}
+			Rect aSeedRect = aPacket->mAttributes.mOldSeedType == OldSeedType::SEED_IMITATER
+								 ? Rect(aSeedX, aSeedY, 34, 46)
+								 : Rect(aSeedX, aSeedY, SEED_PACKET_WIDTH, SEED_PACKET_HEIGHT);
+			if (aSeedRect.Contains(x, y))
+				return aPacket->mAttributes.mOldSeedType;
 		}
 	}
 	return OldSeedType::SEED_NONE;

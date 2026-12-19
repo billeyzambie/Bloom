@@ -46,7 +46,7 @@ void SeedPacketCollection::Reset()
 
 				if (Plant::IsUpgrade(PlantTypes::FromOldSeedType(anOldSeedType)))
 					aStoreUpgradeGroup.mSeedPackets.Add(SeedType::FromOldSeedType(anOldSeedType));
-				else	
+				else if (anOldSeedType != OldSeedType::SEED_IMITATER)
 					aStoreNonUpgradeGroup.mSeedPackets.Add(SeedType::FromOldSeedType(anOldSeedType));
 
 				break;
@@ -75,15 +75,26 @@ void SeedPacketCollection::Refresh()
 			mResult.push_back(aPacket);
 		}
 
-		int aRemainder = 8 - aGroup.mSeedPackets.GetResultSize() % 8;
-		if (aRemainder) for (int i = 0; i < aRemainder; i++)
+		int aRemainder = aGroup.mSeedPackets.GetResultSize() % 8;
+		if (aRemainder) for (int i = 0; i < 8 - aRemainder; i++)
 		{
 			mResult.push_back(nullptr);
 		}
 	}
+
+	for (size_t i = 0; i < mResult.size(); i++)
+	{	
+		SeedPacket *aSeedPacket = mResult[i];
+
+		if (!aSeedPacket)
+			continue;
+
+		aSeedPacket->mX = i % 8 * 52;
+		aSeedPacket->mY = i / 8 * 78;
+	}
 }
 
-SeedPacket *SeedPacketCollection::operator[](size_t theIndex)
+std::span<SeedPacket *const> SeedPacketCollection::GetResult()
 {
-	return mResult[theIndex];
+	return mResult;
 }

@@ -24,5 +24,5 @@ class BLOOM_API SeedPacketCollection
 	void Reset();
 	int RowCount() const;
 	void Refresh();
-	SeedPacket *operator[](size_t theIndex);
+	std::span<SeedPacket *const> GetResult();
 };

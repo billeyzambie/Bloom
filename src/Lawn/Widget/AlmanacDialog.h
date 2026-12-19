@@ -63,7 +63,6 @@ class AlmanacDialog : public LawnDialog
 	void DrawPlants(Graphics *g);
 	void DrawZombies(Graphics *g);
 	virtual void Draw(Graphics *g);
-	void GetSeedPosition(OldSeedType theSeedType, int &x, int &y);
 	OldSeedType SeedHitTest(int x, int y);
 	bool ZombieHasSilhouette(ZombieType theZombieType);
 	bool ZombieIsShown(ZombieType theZombieType);
